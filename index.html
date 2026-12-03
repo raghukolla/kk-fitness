@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>K &amp; K Fitness</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#2f6f5e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="K&amp;K Fitness">
+<style>
+  :root {
+    --bg: #f5f3ef; --card: #fff; --ink: #1f2328; --muted: #6b7178; --line: #e6e2db;
+    --accent: #2f6f5e; --accent-soft: #e3efe9; --warn: #b5532d; --k: #2f6f5e; --p: #a2456b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15171a; --card: #1e2125; --ink: #e8e6e3; --muted: #9aa0a6; --line: #2e3237;
+            --accent: #6cc1a5; --accent-soft: #23352f; --k: #6cc1a5; --p: #e98bb0; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg);
+           padding: calc(10px + env(safe-area-inset-top)) 14px 0;
+           border-bottom: 1px solid var(--line); }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .between { justify-content: space-between; }
+  .datebar button, .seg button, .tabs button, .btn {
+    font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 10px; padding: 7px 12px; cursor: pointer; }
+  .datebar .d { font-weight: 650; font-size: 17px; flex: 1; text-align: center; }
+  .datebar .d small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .seg { display: flex; margin: 10px 0; background: var(--card); border: 1px solid var(--line);
+         border-radius: 12px; padding: 3px; }
+  .seg button { flex: 1; border: 0; border-radius: 9px; background: transparent; font-weight: 600; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .seg button.on[data-p="Kukkapilla"] { background: var(--p); }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { flex: 1; border: 0; border-bottom: 3px solid transparent; border-radius: 0;
+                 background: transparent; color: var(--muted); font-weight: 600; padding: 9px 0; }
+  .tabs button.on { color: var(--ink); border-color: var(--accent); }
+  main { padding: 12px 14px 90px; max-width: 640px; margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+          padding: 12px 14px; margin-bottom: 10px; }
+  .day h2 { margin: 0 0 4px; font-size: 18px; }
+  .day p { margin: 3px 0; color: var(--muted); font-size: 13.5px; }
+  .day b { color: var(--ink); font-weight: 600; }
+  .item { display: grid; grid-template-columns: 34px 1fr; gap: 10px; }
+  .item.done .title { text-decoration: line-through; color: var(--muted); }
+  .check { width: 30px; height: 30px; border-radius: 9px; border: 2px solid var(--line);
+           background: transparent; display: grid; place-items: center; cursor: pointer; padding: 0;
+           color: #fff; font-size: 18px; }
+  .check.on { background: var(--accent); border-color: var(--accent); }
+  .title { font-weight: 620; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .last { font-size: 12.5px; color: var(--accent); margin-top: 2px; }
+  .inputs { display: grid; grid-template-columns: 92px 1fr; gap: 6px; margin-top: 8px; }
+  input[type=text], input[type=number] {
+    font: inherit; width: 100%; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); }
+  .meal .inputs { grid-template-columns: 1fr; }
+  .macros { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .macros b { color: var(--ink); }
+  .bar { height: 8px; background: var(--line); border-radius: 6px; overflow: hidden; margin: 6px 0 2px; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 6px; transition: width .3s; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(80px);
+           background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 20px;
+           font-size: 14px; transition: transform .25s; z-index: 9; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  #toast.err { background: var(--warn); color: #fff; }
+  svg text { fill: var(--muted); font-size: 20px; }
+  .wlist { font-size: 13.5px; }
+  .wlist div { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--line); }
+  .loading { opacity: .5; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="row datebar">
+    <button id="prev" aria-label="Previous day">&#8249;</button>
+    <div class="d" id="dateLabel">…</div>
+    <button id="next" aria-label="Next day">&#8250;</button>
+    <button id="todayBtn">Today</button>
+  </div>
+  <div class="seg" id="people">
+    <button data-p="Kaju">Kaju</button>
+    <button data-p="Kukkapilla">Kukkapilla</button>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-t="workout">Workout</button>
+    <button data-t="meals">Meals</button>
+    <button data-t="weight">Weight</button>
+  </div>
+</header>
+<main id="main"><div class="empty">Loading…</div></main>
+<div id="toast"></div>
+
+<script>
+/* ---------- local preview shim (only used outside Apps Script) ---------- */
+// Three ways this page runs:
+//  - localhost preview: sample data, PIN 123456, nothing saved
+//  - inside Apps Script (script.google.com): google.script.run
+//  - GitHub Pages home-screen app: fetch() to the Apps Script web app
+const API_URL = 'https://script.google.com/macros/s/AKfycbzCXEXRJ3SgxceN3AoYoOQZzso7fAXwJEBRCYlpdERLk4cwB0jb7sxAtH-BD4qvvR-8/exec';
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const IN_GAS = !LOCAL && typeof google !== 'undefined' && !!google.script;
+const MOCK = {};
+if (LOCAL) {
+  const W = (n, ex, s, r, last) => ({ id: 'W-20261203-K' + n, person: 'Kaju', session: 'Lower A', order: n,
+    exercise: ex, sets: s, rest: r, done: false, weight: '', notes: '', last });
+  const mock = {
+    date: '2026-12-03', today: '2026-12-03', allDates: ['2026-12-02', '2026-12-03'],
+    day: { Date: '2026-12-03', Session: 'Lower A', Focus: 'Easy week: stop each set with about 3 reps left. Squat focus, first time, so write down your weights',
+      'Kaju food': 'Anything, no seafood (chicken tikka at lunch)', 'Kukkapilla food': 'Veg, no eggs (last day; normal rules from Fri 4 Dec)',
+      'Kaju target': '2,800 kcal, 140-160 g protein', 'Kukkapilla target': '1,650 kcal, 110-120 g protein', 'Next gym day': 'Upper B (rest Fri, train Sat)' },
+    workouts: [W(1, 'Back squat', '3 x 6-8', '2-3 min', null), W(2, 'Romanian deadlift', '3 x 8-10', '2 min', null),
+      W(3, 'Leg press', '3 x 10-12', '90 s', { date: '2026-11-28', weight: '120', notes: 'easy' }),
+      W(4, 'Lying leg curl', '3 x 10-12', '60 s', null), W(5, 'Standing calf raise', '3 x 12-15', '60 s', null),
+      { id: 'W-20261203-P1', person: 'Kukkapilla', session: 'Lower A', order: 1, exercise: 'Goblet squat', sets: '3 x 10', rest: '90 s', done: true, weight: '12', notes: '', last: null }],
+    meals: [
+      { id: 'M1', person: 'Kaju', order: 1, meal: 'Breakfast', dish: 'Moong dal chilla with paneer filling, mint chutney, toned milk', portion: '3 chillas (90 g paneer) + 250 ml milk', kcal: 680, protein: 44, carbs: 70, fat: 24, time: '8:00 AM', eaten: true, notes: '' },
+      { id: 'M2', person: 'Kaju', order: 2, meal: 'Lunch', dish: 'Rice, dal, chicken tikka, salad', portion: '1.5 cups rice, 1 cup dal, 150 g chicken', kcal: 850, protein: 64, carbs: 95, fat: 22, time: '1:00 PM', eaten: false, notes: '' },
+      { id: 'M3', person: 'Kaju', order: 3, meal: 'Snack', dish: 'Hung curd with banana and peanuts', portion: '200 g curd, 1 banana, 20 g peanuts', kcal: 370, protein: 26, carbs: 38, fat: 13, time: '5:00 PM', eaten: false, notes: '' },
+      { id: 'M4', person: 'Kaju', order: 4, meal: 'Dinner', dish: 'Phulka, paneer bhurji, sauteed vegetables', portion: '4 phulkas, 125 g paneer', kcal: 870, protein: 35, carbs: 85, fat: 43, time: '8:30 PM', eaten: false, notes: '' }],
+    weights: [{ date: '2026-11-25', person: 'Kaju', kg: 82.6 }, { date: '2026-11-29', person: 'Kaju', kg: 82.3 },
+      { date: '2026-12-02', person: 'Kaju', kg: 82 }, { date: '2026-12-02', person: 'Kukkapilla', kg: 72.5 }],
+    user: 'preview'
+  };
+  Object.assign(MOCK, {
+    checkPin: () => true,
+    getDay: d => Object.assign({}, mock, { date: d || mock.date, day: d && d !== mock.date ? null : mock.day,
+      workouts: d && d !== mock.date ? [] : mock.workouts, meals: d && d !== mock.date ? [] : mock.meals }),
+    saveWorkout: () => true, saveMeal: () => true,
+    saveBodyWeight: (d, p, kg) => { mock.weights.push({ date: d, person: p, kg: +kg }); return true; }
+  });
+}
+
+/* ---------- app ---------- */
+const S = {
+  person: localStorage.getItem('kk-person') || 'Kaju',
+  tab: localStorage.getItem('kk-tab') || 'workout',
+  data: null
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ICON = { Breakfast: '🌅', Lunch: '🍛', Snack: '🍎', Dinner: '🌙' };
+
+function rawCall(fn, args) {
+  const pin = localStorage.getItem('kk-pin') || '';
+  if (LOCAL) return new Promise((res, rej) => setTimeout(() => {
+    if (pin !== '123456') return rej(new Error('WRONG_PIN'));
+    try { res(MOCK[fn](...args)); } catch (e) { rej(e); }
+  }, 150));
+  if (IN_GAS) return new Promise((res, rej) =>
+    google.script.run.withSuccessHandler(res).withFailureHandler(rej).api(pin, fn, args));
+  return fetch(API_URL, {
+    method: 'POST', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // no CORS preflight
+    body: JSON.stringify({ pin, fn, args })
+  }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error); return j.result; });
+}
+
+async function call(fn, ...args) {
+  try { return await rawCall(fn, args); }
+  catch (e) {
+    if (/WRONG_PIN/.test(e.message || e)) {
+      localStorage.removeItem('kk-pin');
+      showPin('That PIN is not right. Try again.');
+      throw new Error('PIN needed');
+    }
+    throw e;
+  }
+}
+
+function showPin(msg) {
+  $('#main').innerHTML = `<div class="card" style="margin-top:30px;text-align:center">
+    <h2 style="margin:4px 0 6px">Enter PIN</h2>
+    <p class="meta" style="margin:0 0 12px">${esc(msg || 'You only need to do this once on this phone.')}</p>
+    <form id="pinForm" class="inputs" style="grid-template-columns:1fr auto">
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="6-digit PIN" required>
+      <button class="btn">Open</button></form></div>`;
+  $('#pin').focus();
+  $('#pinForm').onsubmit = e => {
+    e.preventDefault();
+    localStorage.setItem('kk-pin', $('#pin').value.trim());
+    load(S.data ? S.data.date : undefined);
+  };
+}
+
+let toastT;
+function toast(msg, err) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => (t.className = ''), err ? 4000 : 1400);
+}
+
+function shift(date, n) {
+  const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function pretty(date) {
+  return new Date(date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
+}
+
+async function load(date) {
+  if (!localStorage.getItem('kk-pin')) return showPin();
+  $('#main').classList.add('loading');
+  try {
+    S.data = await call('getDay', date);
+    render();
+  } catch (e) {
+    if (!/PIN needed/.test(e.message)) toast('Could not load: ' + (e.message || e), true);
+  }
+  $('#main').classList.remove('loading');
+}
+
+function render() {
+  const D = S.data, p = S.person;
+  $('#dateLabel').innerHTML = esc(pretty(D.date)) + '<small>' + (D.date === D.today ? 'Today' : esc(D.date)) + '</small>';
+  document.querySelectorAll('#people button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
+
+  let html = '';
+  if (D.day && S.tab !== 'weight') {
+    html += `<div class="card day"><h2>${esc(D.day.Session || 'Rest day')}</h2>
+      ${D.day.Focus ? `<p>${esc(D.day.Focus)}</p>` : ''}
+      <p><b>Food:</b> ${esc(D.day[p + ' food'])}</p>
+      <p><b>Target:</b> ${esc(D.day[p + ' target'])}</p>
+      ${D.day['Next gym day'] ? `<p><b>Next gym day:</b> ${esc(D.day['Next gym day'])}</p>` : ''}</div>`;
+  }
+  if (S.tab === 'workout') html += renderWorkout();
+  else if (S.tab === 'meals') html += renderMeals();
+  else html += renderWeight();
+  $('#main').innerHTML = html;
+}
+
+function renderWorkout() {
+  const list = S.data.workouts.filter(w => w.person === S.person);
+  if (!list.length) return `<div class="empty">No workout planned for ${esc(S.person)} on this day.<br>Rest day: walk and get your steps in.</div>`;
+  const done = list.filter(w => w.done).length;
+  return `<div class="card"><div class="row between"><b>${done} / ${list.length} done</b><span class="meta">${esc(list[0].session)}</span></div>
+      <div class="bar"><i style="width:${Math.round(done / list.length * 100)}%"></i></div></div>` +
+    list.map(w => `<div class="card item ${w.done ? 'done' : ''}" data-id="${esc(w.id)}" data-kind="w">
+      <button class="check ${w.done ? 'on' : ''}" aria-label="Done">${w.done ? '✓' : ''}</button>
+      <div><div class="title">${esc(w.exercise)}</div>
+        <div class="meta">${esc(w.sets)}${w.rest ? ' · rest ' + esc(w.rest) : ''}</div>
+        ${w.last ? `<div class="last">Last time: ${esc(w.last.weight)} kg (${esc(w.last.date.slice(5))})${w.last.notes ? ' · ' + esc(w.last.notes) : ''}</div>` : ''}
+        <div class="inputs">
+          <input type="number" inputmode="decimal" step="0.5" placeholder="kg" value="${esc(w.weight)}" data-f="weight">
+          <input type="text" placeholder="Notes (reps, how it felt)" value="${esc(w.notes)}" data-f="notes">
+        </div></div></div>`).join('');
+}
+
+function targetKcal() {
+  const t = S.data.day && S.data.day[S.person + ' target'];
+  const m = t && t.match(/([\d,]+)\s*kcal/i);
+  return m ? +m[1].replace(/,/g, '') : 0;
+}
+
+function renderMeals() {
+  const list = S.data.meals.filter(m => m.person === S.person);
+  if (!list.length) return `<div class="empty">No meals planned for ${esc(S.person)} on this day.</div>`;
+  const sum = (arr, k) => arr.reduce((a, m) => a + (m[k] || 0), 0);
+  const eaten = list.filter(m => m.eaten);
+  const planned = sum(list, 'kcal'), got = sum(eaten, 'kcal'), target = targetKcal() || planned;
+  return `<div class="card"><div class="row between"><b>${got.toLocaleString()} / ${target.toLocaleString()} kcal eaten</b>
+      <span class="meta">${sum(eaten, 'protein')} / ${sum(list, 'protein')} g protein</span></div>
+      <div class="bar"><i style="width:${Math.min(100, Math.round(got / target * 100))}%"></i></div>
+      <div class="macros">Plan: <b>${planned.toLocaleString()} kcal</b> · P <b>${sum(list, 'protein')}</b> · C <b>${sum(list, 'carbs')}</b> · F <b>${sum(list, 'fat')}</b> g</div></div>` +
+    list.map(m => `<div class="card item meal ${m.eaten ? 'done' : ''}" data-id="${esc(m.id)}" data-kind="m">
+      <button class="check ${m.eaten ? 'on' : ''}" aria-label="Eaten">${m.eaten ? '✓' : ''}</button>
+      <div><div class="meta">${ICON[m.meal] || '🍽'} ${esc(m.meal)}${m.time ? ' · ' + esc(m.time) : ''}</div>
+        <div class="title">${esc(m.dish)}</div>
+        <div class="meta">${esc(m.portion)}</div>
+        <div class="macros"><span><b>${m.kcal}</b> kcal</span><span>P <b>${m.protein}</b></span><span>C <b>${m.carbs}</b></span><span>F <b>${m.fat}</b> g</span></div>
+        <div class="inputs"><input type="text" placeholder="Notes (swaps, skipped, extra)" value="${esc(m.notes)}" data-f="notes"></div>
+      </div></div>`).join('');
+}
+
+function renderWeight() {
+  const pts = S.data.weights.filter(w => w.person === S.person);
+  const todays = pts.find(w => w.date === S.data.date);
+  let chart = '<div class="empty">Log a few weigh-ins to see the trend.</div>';
+  if (pts.length >= 2) {
+    const W = 600, H = 220, pad = 44;
+    const xs = pts.map(p => new Date(p.date).getTime()), ys = pts.map(p => p.kg);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs) || x0 + 1;
+    const y0 = Math.floor(Math.min(...ys) - 0.5), y1 = Math.ceil(Math.max(...ys) + 0.5);
+    const X = t => pad + (t - x0) / ((x1 - x0) || 1) * (W - pad * 2);
+    const Y = v => H - pad + 6 - (v - y0) / (y1 - y0) * (H - pad * 1.6);
+    const path = pts.map((p, i) => (i ? 'L' : 'M') + X(xs[i]).toFixed(1) + ',' + Y(p.kg).toFixed(1)).join(' ');
+    const col = S.person === 'Kaju' ? 'var(--k)' : 'var(--p)';
+    chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Body weight trend">
+      <text x="2" y="${Y(y1) + 4}">${y1}</text><text x="2" y="${Y(y0) + 4}">${y0}</text>
+      <path d="${path}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
+      ${pts.map((p, i) => `<circle cx="${X(xs[i])}" cy="${Y(p.kg)}" r="3.5" fill="${col}"/>`).join('')}
+      <text x="${pad}" y="${H - 2}">${esc(pts[0].date.slice(5))}</text>
+      <text x="${W - pad}" y="${H - 2}" text-anchor="end">${esc(pts[pts.length - 1].date.slice(5))}</text></svg>`;
+  }
+  const first = pts[0], lastP = pts[pts.length - 1];
+  const change = pts.length >= 2 ? (lastP.kg - first.kg).toFixed(1) : null;
+  return `<div class="card"><b>Weigh-in for ${esc(pretty(S.data.date))}</b>
+      <div class="inputs" style="grid-template-columns:1fr auto">
+        <input id="kg" type="number" inputmode="decimal" step="0.1" placeholder="kg" value="${todays ? todays.kg : ''}">
+        <button class="btn" id="saveKg">Save</button></div>
+      <p class="meta" style="margin:8px 0 0">Weigh in the morning, after the toilet, before food.</p></div>
+    <div class="card">${change !== null ? `<div class="row between"><b>${lastP.kg} kg now</b><span class="meta">${change > 0 ? '+' : ''}${change} kg since ${esc(first.date.slice(5))}</span></div>` : ''}${chart}</div>
+    <div class="card wlist">${pts.slice().reverse().slice(0, 14).map(w => `<div><span>${esc(w.date)}</span><b>${w.kg} kg</b></div>`).join('') || '<span class="meta">No entries yet.</span>'}</div>`;
+}
+
+/* ---------- saving ---------- */
+function rowOf(el) { return el.closest('[data-id]'); }
+function find(card) {
+  const list = card.dataset.kind === 'w' ? S.data.workouts : S.data.meals;
+  return list.find(x => x.id === card.dataset.id);
+}
+async function persist(card) {
+  const it = find(card);
+  try {
+    if (card.dataset.kind === 'w') await call('saveWorkout', it.id, it.done, it.weight, it.notes);
+    else await call('saveMeal', it.id, it.eaten, it.notes);
+    toast('Saved');
+  } catch (e) { toast('Not saved: ' + (e.message || e), true); }
+}
+
+$('#main').addEventListener('click', async e => {
+  const chk = e.target.closest('.check');
+  if (chk) {
+    const card = rowOf(chk), it = find(card), k = card.dataset.kind === 'w' ? 'done' : 'eaten';
+    it[k] = !it[k];
+    render();
+    persist(card);
+  }
+  if (e.target.id === 'saveKg') {
+    const kg = parseFloat($('#kg').value);
+    if (!(kg > 20 && kg < 300)) return toast('Enter a weight in kg', true);
+    try {
+      await call('saveBodyWeight', S.data.date, S.person, kg);
+      const ws = S.data.weights, ex = ws.find(w => w.date === S.data.date && w.person === S.person);
+      if (ex) ex.kg = kg; else { ws.push({ date: S.data.date, person: S.person, kg }); ws.sort((a, b) => a.date < b.date ? -1 : 1); }
+      render(); toast('Weight saved');
+    } catch (err) { toast('Not saved: ' + (err.message || err), true); }
+  }
+});
+$('#main').addEventListener('change', e => {
+  const f = e.target.dataset.f; if (!f) return;
+  const card = rowOf(e.target); find(card)[f] = e.target.value.trim();
+  persist(card);
+});
+
+/* ---------- navigation ---------- */
+$('#people').addEventListener('click', e => {
+  const p = e.target.dataset.p; if (!p) return;
+  S.person = p; localStorage.setItem('kk-person', p); render();
+});
+$('#tabs').addEventListener('click', e => {
+  const t = e.target.dataset.t; if (!t) return;
+  S.tab = t; localStorage.setItem('kk-tab', t); render();
+});
+$('#prev').onclick = () => S.data && load(shift(S.data.date, -1));
+$('#next').onclick = () => S.data && load(shift(S.data.date, 1));
+$('#todayBtn').onclick = () => load(S.data ? S.data.today : undefined);
+document.addEventListener('click', e => {
+  if (!S.data && e.target.closest('#people, #tabs')) e.stopImmediatePropagation();
+}, true);
+
+// Reload when the home-screen app comes back to the front on a new day
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && S.data && S.data.date === S.data.today &&
+      new Date().toLocaleDateString('en-CA') !== S.data.today) load();
+});
+
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_GAS)
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+
+load();
+</script>
+</body>
+</html>
