@@ -56,6 +56,15 @@
   .pill { border: 0; border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 13px;
           background: var(--accent-soft); color: var(--accent); }
   .pill[hidden] { display: none; }
+  #sync { display: inline-flex; align-items: center; gap: 5px; background: #fff4e6; color: #d9480f; }
+  #sync[hidden] { display: none; }
+  #sync svg.i { width: 15px; height: 15px; stroke-width: 2.4; }
+  #sync.busy svg.i { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-color-scheme: dark) { #sync { background: #3a2412; color: #ffa94d; } }
+  .extip { margin-top: 8px; padding: 9px 12px; border-radius: 12px; background: var(--field); color: var(--muted);
+           font-size: 13px; line-height: 1.45; }
+  .extip b { color: var(--ink); }
   .seg { position: relative; display: flex; margin-top: 12px; background: var(--card); border-radius: 999px;
          padding: 4px; box-shadow: var(--shadow); }
   .seg::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
@@ -328,6 +337,7 @@
   <div class="hwrap">
     <div class="row datebar">
       <div class="d" id="dateLabel"><b>K &amp; K Fitness</b><small>Loading…</small></div>
+      <button id="sync" class="pill" hidden aria-live="polite"></button>
       <button id="todayBtn" class="pill" hidden>Today</button>
       <button id="prev" class="icon" aria-label="Previous day"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
       <button id="next" class="icon" aria-label="Next day"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
@@ -363,16 +373,18 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const IN_GAS = !LOCAL && typeof google !== 'undefined' && !!google.script;
 const MOCK = {};
 if (LOCAL) {
-  const W = (n, ex, s, r, last) => ({ id: 'W-20261203-K' + n, person: 'Kaju', session: 'Lower A', order: n,
-    exercise: ex, sets: s, rest: r, done: false, weight: '', notes: '', last });
+  const W = (n, ex, exId, setsN, reps, restS, targetKg, last, tip) => ({ id: 'W-20261203-K' + n, person: 'Kaju', session: 'Lower A', order: n,
+    exercise: ex, exId, setsN, reps, restS, targetKg, sets: '', rest: '', tip: tip || '', done: false, weight: '', notes: '', last });
   const mock = {
     date: '2026-12-03', today: '2026-12-03', allDates: ['2026-12-02', '2026-12-03'],
     day: { Date: '2026-12-03', Session: 'Lower A', Focus: 'Easy week: stop each set with about 3 reps left. Squat focus, first time, so write down your weights',
       'Kaju food': 'Anything, no seafood (chicken tikka at lunch)', 'Kukkapilla food': 'Veg, no eggs (last day; normal rules from Fri 4 Dec)',
-      'Kaju target': '2,800 kcal, 140-160 g protein', 'Kukkapilla target': '1,650 kcal, 110-120 g protein', 'Next gym day': 'Upper B (rest Fri, train Sat)' },
-    workouts: [W(1, 'Back squat', '3 x 6-8', '2-3 min', null), W(2, 'Romanian deadlift', '3 x 8-10', '2 min', null),
-      W(3, 'Leg press', '3 x 10-12', '90 s', { date: '2026-11-28', weight: '120', notes: 'easy' }),
-      W(4, 'Lying leg curl', '3 x 10-12', '60 s', null), W(5, 'Standing calf raise', '3 x 12-15', '60 s', null),
+      'Kaju target': '2,800 kcal, 140-160 g protein', 'Kukkapilla target': '1,650 kcal, 110-120 g protein', 'Next gym day': 'Upper B (rest Fri, train Sat)',
+      'Kaju kcal': '2,800', 'Kaju protein': '140', 'Kukkapilla kcal': '1,650', 'Kukkapilla protein': '110' },
+    workouts: [W(1, 'Barbell back squat', 'bb-back-squat', 3, '6-8', 120, 60, null, 'Big breath and brace before each rep, knees track over the toes.'),
+      W(2, 'Romanian deadlift', 'romanian-deadlift', 3, '8-10', 90, '', null),
+      W(3, 'Leg press', 'leg-press', 3, '10-12', 90, 125, { date: '2026-11-28', weight: '120', notes: 'easy' }, 'Lower back stays on the pad, don\'t lock the knees.'),
+      W(4, 'Leg curl (lying or seated)', 'leg-curl', 3, '10-12', 60, '', null), W(5, 'Plank', 'plank', 3, '30-45 s', 60, '', null),
       { id: 'W-20261203-P1', person: 'Kukkapilla', session: 'Lower A', order: 1, exercise: 'Goblet squat', sets: '3 x 10', rest: '90 s', done: true, weight: '12', notes: '', last: null }],
     meals: [
       { id: 'M1', person: 'Kaju', order: 1, meal: 'Breakfast', dish: 'Moong dal chilla with paneer filling, mint chutney, toned milk', portion: '3 chillas (90 g paneer) + 250 ml milk', kcal: 680, protein: 44, carbs: 70, fat: 24, time: '8:00 AM', eaten: true, notes: '' },
@@ -399,6 +411,7 @@ if (LOCAL) {
     getDay: d => Object.assign({}, mock, { date: d || mock.date, day: d && d !== mock.date ? null : mock.day,
       workouts: d && d !== mock.date ? [] : mock.workouts, meals: d && d !== mock.date ? [] : mock.meals }),
     saveWorkout: () => true, saveMeal: () => true,
+    saveMany: ops => ops.map(o => (MOCK[o.fn](...o.args), { ok: true })),
     saveBodyWeight: (d, p, kg) => { mock.weights.push({ date: d, person: p, kg: +kg }); return true; }
   });
 }
@@ -407,7 +420,8 @@ if (LOCAL) {
 const S = {
   person: localStorage.getItem('kk-person') || 'Kaju',
   tab: localStorage.getItem('kk-tab') || 'workout',
-  data: null
+  data: null,
+  tips: new Set() // exercises whose form tips are open
 };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -422,12 +436,14 @@ const IC = {
   rest: svg('M4 16c2-1 3.5-1 5 0s3 1 5 0 3.5-1 5 0M8 9a4 4 0 0 1 8 0'),
   timer: svg('M12 21.5a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9.5v4l2.5 1.5M9.5 2.5h5'),
   redo: svg('M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5'),
-  lock: svg('M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11')
+  lock: svg('M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11'),
+  info: svg('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 7.5v.5')
 };
 
 function rawCall(fn, args) {
   const pin = localStorage.getItem('kk-pin') || '';
   if (LOCAL) return new Promise((res, rej) => setTimeout(() => {
+    if (localStorage.getItem('kk-offline') === '1') return rej(new TypeError('Failed to fetch')); // test offline
     if (pin !== '123456') return rej(new Error('WRONG_PIN'));
     try { res(MOCK[fn](...args)); } catch (e) { rej(e); }
   }, 150));
@@ -450,6 +466,73 @@ async function call(fn, ...args) {
     }
     throw e;
   }
+}
+
+/* ---------- offline queue + saved days ---------- */
+// Every change goes into a queue kept on the phone, then is sent to the Sheet in one batch.
+// With no signal (e.g. at the gym) the queue just waits and retries; nothing is lost.
+// Each day that loads is also kept on the phone, so the app still opens offline.
+const QK = 'kk-queue', DK = d => 'kk-day:' + d;
+const qGet = () => { try { return JSON.parse(localStorage.getItem(QK)) || []; } catch (e) { return []; } };
+const qSet = q => { localStorage.setItem(QK, JSON.stringify(q)); syncBadge(); };
+let flushing = false, retryT = 0, offline = false;
+function enqueue(key, fn, args) {
+  const q = qGet().filter(o => o.key !== key); // a newer state of the same row replaces the older one
+  q.push({ key, fn, args, t: Date.now() });
+  qSet(q);
+  flush();
+}
+async function flush() {
+  clearTimeout(retryT); retryT = 0;
+  const q = qGet();
+  if (flushing || !q.length || !localStorage.getItem('kk-pin')) return;
+  flushing = true; syncBadge();
+  try {
+    const res = await rawCall('saveMany', [q.map(o => ({ fn: o.fn, args: o.args }))]);
+    const sent = new Set(q.map(o => o.key + '@' + o.t));
+    qSet(qGet().filter(o => !sent.has(o.key + '@' + o.t))); // keep anything changed while sending
+    const bad = (res || []).find(r => r && !r.ok);
+    toast(bad ? 'Not saved: ' + bad.error : offline ? 'Back online. All changes saved' : 'Saved', !!bad);
+    offline = false;
+  } catch (e) {
+    if (/WRONG_PIN/.test(e.message || e)) {
+      localStorage.removeItem('kk-pin'); showPin('That PIN is not right. Try again.');
+    } else {
+      if (!offline) toast('No connection. Saved on this phone, will sync');
+      offline = true;
+      retryT = setTimeout(flush, 15000);
+    }
+  }
+  flushing = false; syncBadge();
+  if (!offline && qGet().length) setTimeout(flush, 200);
+}
+function syncBadge() {
+  const n = qGet().length, b = $('#sync');
+  b.hidden = !n;
+  b.classList.toggle('busy', flushing);
+  b.innerHTML = svg('M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5') + (flushing ? 'Syncing' : n + ' waiting');
+}
+// apply changes still in the queue on top of a day's data (fresh from the server or saved on the phone)
+function overlayQueue(d) {
+  qGet().forEach(({ fn, args: a }) => {
+    if (fn === 'saveWorkout') { const w = d.workouts.find(x => x.id === a[0]); if (w) Object.assign(w, { done: a[1], weight: a[2], notes: a[3] }); }
+    if (fn === 'saveMeal') { const m = d.meals.find(x => x.id === a[0]); if (m) Object.assign(m, { eaten: a[1], notes: a[2] }); }
+    if (fn === 'saveBodyWeight') {
+      const ex = d.weights.find(w => w.date === a[0] && w.person === a[1]);
+      if (ex) ex.kg = +a[2]; else { d.weights.push({ date: a[0], person: a[1], kg: +a[2] }); d.weights.sort((x, y) => x.date < y.date ? -1 : 1); }
+    }
+  });
+  return d;
+}
+function cacheDay() {
+  try {
+    localStorage.setItem(DK(S.data.date), JSON.stringify(S.data));
+    const keys = Object.keys(localStorage).filter(k => k.startsWith('kk-day:')).sort();
+    keys.slice(0, Math.max(0, keys.length - 14)).forEach(k => localStorage.removeItem(k)); // keep the last 14 days
+  } catch (e) { /* storage full: the app still works online */ }
+}
+function cachedDay(date) {
+  try { return JSON.parse(localStorage.getItem(DK(date || new Date().toLocaleDateString('en-CA')))); } catch (e) { return null; }
 }
 
 let pinBuf = '';
@@ -526,10 +609,18 @@ async function load(date) {
     if (date) $('#dateLabel').innerHTML = `<b>${esc(weekday(date))}</b><small>${esc(dayMonth(date))}</small>`;
   } else $('#main').classList.add('loading');
   try {
-    S.data = await call('getDay', date);
+    S.data = overlayQueue(await call('getDay', date));
+    cacheDay();
     render(true);
+    flush();
   } catch (e) {
-    if (!/PIN needed/.test(e.message)) {
+    const saved = !/PIN needed/.test(e.message) && cachedDay(date);
+    if (saved) {
+      S.data = overlayQueue(saved);
+      offline = true;
+      render(true);
+      toast('No connection. Showing the copy saved on this phone');
+    } else if (!/PIN needed/.test(e.message)) {
       toast('Could not load: ' + (e.message || e), true);
       if (S.data) render(); // put the last day back instead of leaving the skeleton up
       else $('#main').innerHTML = '<div class="card empty"><b>Could not load</b>Check your connection, then <a href="" style="color:var(--accent);font-weight:700">try again</a>.</div>';
@@ -572,12 +663,15 @@ function render(animate) {
 
 /* ---------- hero ---------- */
 const sum = (arr, k) => arr.reduce((a, m) => a + (+m[k] || 0), 0);
+const dayNum = k => { const v = S.data.day && S.data.day[S.person + ' ' + k]; return +String(v || '').replace(/,/g, '') || 0; };
 function targetKcal() {
+  if (dayNum('kcal')) return dayNum('kcal');
   const t = S.data.day && S.data.day[S.person + ' target'];
   const m = t && t.match(/([\d,]+)\s*kcal/i);
   return m ? +m[1].replace(/,/g, '') : 0;
 }
 function targetProtein() {
+  if (dayNum('protein')) return dayNum('protein');
   const t = S.data.day && S.data.day[S.person + ' target'];
   const m = t && t.match(/(\d+)(?:\s*[-–]\s*\d+)?\s*g\s*protein/i);
   return m ? +m[1] : 0;
@@ -660,9 +754,12 @@ function renderWorkout() {
     rows.map(({ w, n }) => `<div class="card item ${w.done ? 'done' : ''}" data-id="${esc(w.id)}" data-kind="w">
       <button class="check ${w.done ? 'on' : ''}" aria-label="Done">${w.done ? IC.check : n}</button>
       <div><div class="title">${esc(w.exercise)}</div>
-        <div class="tags"><span class="tag"><b>${esc(w.sets)}</b></span>
-          ${w.rest ? `<button class="tag" data-rest="${restSecs(w.rest)}" aria-label="Start rest timer">${IC.timer} rest ${esc(w.rest)}</button>` : ''}
-          ${w.last ? `<button class="tag acc" data-fill aria-label="Use last weight">${IC.redo} Last: ${esc(w.last.weight)} kg · ${esc(dayMonth(w.last.date))}${w.last.notes ? ' · ' + esc(w.last.notes) : ''}</button>` : ''}</div>
+        <div class="tags"><span class="tag"><b>${esc(setsLabel(w))}</b></span>
+          ${w.targetKg ? `<span class="tag acc">Target <b style="color:inherit">${esc(w.targetKg)} kg</b></span>` : ''}
+          ${restOf(w) ? `<button class="tag" data-rest="${restOf(w)}" aria-label="Start rest timer">${IC.timer} rest ${esc(w.rest || fmtRest(restOf(w)))}</button>` : ''}
+          ${w.last ? `<button class="tag acc" data-fill aria-label="Use last weight">${IC.redo} Last: ${esc(w.last.weight)} kg · ${esc(dayMonth(w.last.date))}${w.last.notes ? ' · ' + esc(w.last.notes) : ''}</button>` : ''}
+          ${w.tip ? `<button class="tag" data-tip aria-expanded="${S.tips.has(w.id)}">${IC.info} Tips</button>` : ''}</div>
+        ${w.tip && S.tips.has(w.id) ? `<div class="extip"><b>Form:</b> ${esc(w.tip)}</div>` : ''}
         <div class="inputs w">
           <div class="stepper">
             <button data-step="-2.5" aria-label="Minus 2.5 kg">−2.5</button>
@@ -673,6 +770,10 @@ function renderWorkout() {
         </div></div></div>`).join('');
 }
 
+// newer rows have numbers (Sets, Reps, Rest (s)); older rows only the text columns
+const setsLabel = w => w.setsN && w.reps ? `${w.setsN} x ${w.reps}` : w.sets;
+const restOf = w => w.restS || (w.rest ? restSecs(w.rest) : 0);
+const fmtRest = s => s >= 60 ? (s % 60 ? mmss(s) : s / 60 + ' min') : s + ' s';
 // "2-3 min" -> 120, "90 s" -> 90, "60 sec" -> 60
 function restSecs(s) {
   const m = String(s || '').match(/(\d+(?:\.\d+)?)\s*(?:[-–]\s*\d+(?:\.\d+)?)?\s*(min|m\b|s|sec)?/i);
@@ -817,13 +918,11 @@ function find(card) {
   const list = card.dataset.kind === 'w' ? S.data.workouts : S.data.meals;
   return list.find(x => x.id === card.dataset.id);
 }
-async function persist(card) {
+function persist(card) {
   const it = find(card);
-  try {
-    if (card.dataset.kind === 'w') await call('saveWorkout', it.id, it.done, it.weight, it.notes);
-    else await call('saveMeal', it.id, it.eaten, it.notes);
-    toast('Saved');
-  } catch (e) { toast('Not saved: ' + (e.message || e), true); }
+  if (card.dataset.kind === 'w') enqueue('w:' + it.id, 'saveWorkout', [it.id, it.done, it.weight, it.notes]);
+  else enqueue('m:' + it.id, 'saveMeal', [it.id, it.eaten, it.notes]);
+  cacheDay();
 }
 
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
@@ -856,7 +955,7 @@ $('#main').addEventListener('click', async e => {
       if (isW) {
         const mine = S.data.workouts.filter(w => w.person === S.person);
         if (mine.every(w => w.done)) { stopRest(); confetti(); toast('Workout complete. Great job!'); }
-        else if (it.rest) startRest(restSecs(it.rest));
+        else if (restOf(it)) startRest(restOf(it));
       }
     }
     persist(card);
@@ -865,7 +964,9 @@ $('#main').addEventListener('click', async e => {
   const step = e.target.closest('[data-step]');
   if (step) {
     const card = rowOf(step), it = find(card);
+    // empty box: start from today's target, else last time's weight
     let base = parseFloat(it.weight);
+    if (isNaN(base)) base = parseFloat(it.targetKg);
     if (isNaN(base)) base = it.last ? parseFloat(it.last.weight) || 0 : 0;
     setWeight(card, Math.max(0, base + parseFloat(step.dataset.step)));
     buzz(8);
@@ -877,17 +978,15 @@ $('#main').addEventListener('click', async e => {
     if (!isNaN(kg)) { setWeight(card, kg); buzz(8); }
     return;
   }
+  const tipB = e.target.closest('[data-tip]');
+  if (tipB) { const id = rowOf(tipB).dataset.id; S.tips.has(id) ? S.tips.delete(id) : S.tips.add(id); render(); return; }
   const rest = e.target.closest('[data-rest]');
   if (rest) { startRest(+rest.dataset.rest); return; }
   if (e.target.id === 'saveKg') {
     const kg = parseFloat($('#kg').value);
     if (!(kg > 20 && kg < 300)) return toast('Enter a weight in kg', true);
-    try {
-      await call('saveBodyWeight', S.data.date, S.person, kg);
-      const ws = S.data.weights, ex = ws.find(w => w.date === S.data.date && w.person === S.person);
-      if (ex) ex.kg = kg; else { ws.push({ date: S.data.date, person: S.person, kg }); ws.sort((a, b) => a.date < b.date ? -1 : 1); }
-      render(); toast('Weight saved');
-    } catch (err) { toast('Not saved: ' + (err.message || err), true); }
+    enqueue('b:' + S.data.date + ':' + S.person, 'saveBodyWeight', [S.data.date, S.person, kg]);
+    overlayQueue(S.data); cacheDay(); render();
   }
 });
 $('#main').addEventListener('change', e => {
@@ -1004,6 +1103,12 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && S.data && S.data.date === S.data.today &&
       new Date().toLocaleDateString('en-CA') !== S.data.today) load();
 });
+
+// send anything waiting as soon as the connection or the app comes back
+addEventListener('online', flush);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flush(); });
+$('#sync').onclick = flush;
+syncBadge();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_GAS)
   navigator.serviceWorker.register('sw.js').catch(() => {});
