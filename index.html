@@ -202,6 +202,78 @@
   .wlist div:last-child { border-bottom: 0; }
   .wlist span { color: var(--muted); }
   .loading { opacity: .45; pointer-events: none; }
+  /* meals header */
+  .foodrule { margin: 6px 0 0; font-size: 17px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; }
+
+  /* workout header: one compact card */
+  .whead { padding: 14px 16px 12px; }
+  .whead::after { width: 160px; height: 160px; right: -50px; top: -60px; }
+  .whrow { display: flex; align-items: center; gap: 12px; }
+  .whtext { flex: 1; min-width: 0; }
+  .whead h1 { font-size: 24px; margin: 2px 0 0; }
+  .whsub { font-size: 13px; font-weight: 600; opacity: .9; margin-top: 2px; }
+  .whring { position: relative; width: 56px; height: 56px; flex: none; }
+  .whring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .whring circle { fill: none; stroke-width: 6; }
+  .whring .trk { stroke: rgba(255,255,255,.22); }
+  .whring .val { stroke: #fff; stroke-linecap: round; transition: stroke-dashoffset .6s cubic-bezier(.3,.8,.3,1); }
+  .whring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: 800; }
+  .whring b small { font-size: 9px; }
+  .whring b svg.i { width: 20px; height: 20px; stroke-width: 3; transform: none; }
+  .whfocus { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+             border: 0; background: rgba(255,255,255,.14); color: #fff; text-align: left; width: 100%;
+             border-radius: 12px; padding: 7px 10px; margin-top: 10px; font-size: 13px; line-height: 1.4; }
+  .whfocus.open { -webkit-line-clamp: unset; display: block; }
+
+  /* exercise cards: one line when closed, full when open */
+  .ex .exbody { min-width: 0; }
+  .exhead { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px; width: 100%;
+            border: 0; background: transparent; padding: 0; text-align: left; min-height: 40px; }
+  .exhead .extitle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; grid-column: 1; }
+  .exhead .meta { grid-column: 1; margin-top: 1px; }
+  .extitle .upnext { margin-left: 0; }
+  .exhead .meta b { color: var(--ink); }
+  .exhead .chev { grid-column: 2; grid-row: 1 / span 2; color: var(--muted); transition: transform .2s; display: grid; }
+  .exhead .chev.open { transform: rotate(180deg); }
+  .ex.shut { padding-top: 10px; padding-bottom: 10px; }
+  .ex.shut .check { width: 36px; height: 36px; margin-top: 2px; }
+  .ex.done.shut .title { text-decoration: none; color: var(--muted); }
+  .ex.next.open { box-shadow: var(--shadow), 0 0 0 2px var(--accent); }
+  .sets { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .slbl { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-right: 2px; }
+  .sdot { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--line); background: var(--card);
+          display: grid; place-items: center; padding: 0; font-weight: 800; font-size: 13px; color: var(--muted);
+          transition: background .2s, border-color .2s, transform .15s; }
+  .sdot:active { transform: scale(.9); }
+  .sdot.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sdot svg.i { width: 16px; height: 16px; stroke-width: 3; }
+  .sdot.pop { animation: pop .42s cubic-bezier(.3,1.5,.5,1); }
+  .scount { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .addnote { border: 1.5px dashed var(--line); background: transparent; color: var(--muted); border-radius: 12px;
+             padding: 8px 12px; font-weight: 600; font-size: 13.5px; text-align: left; }
+
+  /* rest day */
+  .restday .rdtop { display: flex; gap: 12px; align-items: flex-start; }
+  .restday .rdtop b { font-size: 17px; font-weight: 800; }
+  .rdico { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none;
+           background: var(--accent-soft); color: var(--accent); }
+  .rdnext { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 14px;
+            background: var(--field); font-weight: 700; font-size: 14.5px; }
+  .rdnext svg.i { color: var(--accent); }
+  .rdnext small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+
+  /* strength chart */
+  .exchips { display: flex; gap: 6px; overflow-x: auto; margin: -2px -4px 10px; padding: 2px 4px 4px; scrollbar-width: none; }
+  .exchips::-webkit-scrollbar { display: none; }
+  .exchip { flex: none; border: 0; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 13px;
+            background: var(--field); color: var(--muted); transition: background .2s, color .2s; }
+  .exchip.on { background: var(--accent); color: #fff; }
+  .sstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+  .sstats div { background: var(--field); border-radius: 12px; padding: 8px 10px; }
+  .sstats small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .sstats b { font-size: 17px; font-weight: 800; }
+  .sstats b.upg { color: var(--accent); }
+
   /* thin moving bar at the top while a fresh copy of the day loads behind the saved one */
   body.refreshing::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 20;
     background: linear-gradient(90deg, transparent, var(--accent), transparent); background-size: 40% 100%;
@@ -384,7 +456,7 @@
 <nav class="tabbar" id="tabs">
   <button data-t="workout"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg></span>Workout</button>
   <button data-t="meals"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.2 1-3.5 3.6-3.5 8H17"/></svg></span>Meals</button>
-  <button data-t="weight"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5.5-5.5 4 4L21 7M15 7h6v6"/></svg></span>Weight</button>
+  <button data-t="progress"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5.5-5.5 4 4L21 7M15 7h6v6"/></svg></span>Progress</button>
 </nav>
 <div id="timer" hidden role="timer" aria-live="polite">
   <svg class="tr" viewBox="0 0 40 40"><circle class="trk" cx="20" cy="20" r="16"/><circle class="val" id="tRing" cx="20" cy="20" r="16" stroke-dasharray="100.5" stroke-dashoffset="0"/></svg>
@@ -435,6 +507,15 @@ if (LOCAL) {
     streak: { Kaju: { prev: 2, today: false }, Kukkapilla: { prev: 2, today: false } }
   };
   for (const p in mock.week) mock.week[p] = mock.week[p].map(([date, w, wd, m, me]) => ({ date, w, wd, m, me }));
+  const EQ = { 'bb-back-squat': 'Barbell', 'romanian-deadlift': 'Barbell or dumbbells', 'leg-press': 'Machine', 'leg-curl': 'Machine', plank: 'Bodyweight' };
+  mock.workouts.forEach(w => (w.equipment = EQ[w.exId] || ''));
+  const H = (id, name, arr) => ({ id, name, pts: arr.map(([date, kg]) => ({ date, kg })) });
+  mock.history = {
+    Kaju: [H('leg-press', 'Leg press', [['2026-11-14', 100], ['2026-11-18', 105], ['2026-11-21', 110], ['2026-11-25', 115], ['2026-11-28', 120]]),
+      H('bb-bench-press', 'Barbell bench press', [['2026-11-17', 50], ['2026-11-24', 52.5], ['2026-12-02', 55]]),
+      H('lat-pulldown', 'Lat pulldown', [['2026-12-02', 45]])],
+    Kukkapilla: [H('goblet-squat', 'Goblet squat', [['2026-11-26', 10], ['2026-12-03', 12]])]
+  };
   [['2026-11-18', 83.4], ['2026-11-20', 83.1], ['2026-11-22', 83.2], ['2026-11-23', 82.8], ['2026-11-27', 82.5], ['2026-11-30', 82.4]]
     .forEach(([date, kg]) => mock.weights.push({ date, person: 'Kaju', kg }));
   mock.weights.sort((a, b) => a.date < b.date ? -1 : 1);
@@ -451,10 +532,15 @@ if (LOCAL) {
 /* ---------- app ---------- */
 const S = {
   person: localStorage.getItem('kk-person') || 'Kaju',
-  tab: localStorage.getItem('kk-tab') || 'workout',
+  tab: ({ weight: 'progress' })[localStorage.getItem('kk-tab')] || localStorage.getItem('kk-tab') || 'workout',
   data: null,
-  tips: new Set(), // exercises whose form tips are open
-  open: {}          // warm-up / cool-down cards opened or closed by hand
+  tips: new Set(),  // exercises whose form tips are open
+  open: {},         // warm-up / cool-down cards opened or closed by hand
+  ex: {},           // exercise cards opened (true) or closed (false) by hand; otherwise only "up next" is open
+  notes: new Set(), // exercises whose notes box was opened with "+ Add note"
+  focusOpen: false, // the plan's focus text, shown in full
+  charts: {},       // data behind each chart, for the tap tooltip
+  strength: localStorage.getItem('kk-strength') || '' // exercise shown in the Progress strength chart
 };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -473,7 +559,8 @@ const IC = {
   warm: svg('M3 12h4l3-7 4 14 3-7h4'),
   cool: svg('M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7'),
   chev: svg('M6 9l6 6 6-6'),
-  info: svg('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 7.5v.5')
+  info: svg('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 7.5v.5'),
+  dumbbell: svg('M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11')
 };
 
 function rawCall(fn, args) {
@@ -658,7 +745,7 @@ function skeleton() {
   const card = () => `<div class="card item"><div class="sk" style="width:40px;height:40px;border-radius:50%"></div>
     <div>${line('60%', 18)}${line('40%')}${line('100%', 38)}</div></div>`;
   $('#main').classList.remove('anim');
-  $('#main').innerHTML = (S.tab === 'weight' ? '<div class="skhero" style="height:150px"></div>' : '<div class="skhero"></div>') +
+  $('#main').innerHTML = (S.tab === 'progress' ? '<div class="skhero" style="height:150px"></div>' : '<div class="skhero"></div>') +
     card() + card() + card();
 }
 
@@ -747,9 +834,9 @@ function render(animate) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
 
   let html;
-  if (S.tab === 'workout') html = renderHero() + renderWeek() + renderWorkout();
-  else if (S.tab === 'meals') html = renderHero() + renderWeek() + renderMeals();
-  else html = renderWeight();
+  if (S.tab === 'workout') html = renderWorkoutHead() + renderWorkout();
+  else if (S.tab === 'meals') html = renderHero() + renderMeals();
+  else html = renderProgress();
   html = renderFailed() + html;
   const m = $('#main');
   // remember where each card was so a re-ordered card can slide to its new place
@@ -794,17 +881,35 @@ function renderHero() {
   const pT = targetProtein() || sum(ms, 'protein'), pG = sum(eaten, 'protein');
   const session = (day && day.Session) || (ws[0] && ws[0].session) || 'Rest day';
   const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
-  const rings = (ws.length ? ring(wd / ws.length, `${wd}<small>/${ws.length}</small>`, 'Workout', `${pct(wd, ws.length)}% done`)
-                           : ring(1, IC.rest, 'Rest', 'walk + steps')) +
-    ring(kT ? kG / kT : 0, `${pct(kG, kT)}<small>%</small>`, 'Calories', `${kG.toLocaleString()} / ${kT.toLocaleString()}`) +
-    ring(pT ? pG / pT : 0, `${pG}<small>g</small>`, 'Protein', pT > pG ? `${pT - pG} g to go` : 'target hit');
+  // Meals tab header: the day's food rules up front, then calories, protein and meals eaten
+  const rings = ring(kT ? kG / kT : 0, `${pct(kG, kT)}<small>%</small>`, 'Calories', `${kG.toLocaleString()} / ${kT.toLocaleString()}`) +
+    ring(pT ? pG / pT : 0, `${pG}<small>g</small>`, 'Protein', pT > pG ? `${pT - pG} g to go` : 'target hit') +
+    ring(ms.length ? eaten.length / ms.length : 0, `${eaten.length}<small>/${ms.length}</small>`, 'Meals', 'eaten');
   const chip = (k, v) => v ? `<div class="chip"><b>${k}</b>${esc(v)}</div>` : '';
+  const rule = day && day[p + ' food'];
   return `<section class="hero">
-    <div class="eyebrow">${esc(p)}'s plan</div>
-    <h1>${esc(session)}</h1>
-    ${day && day.Focus ? `<p class="focus">${esc(day.Focus)}</p>` : ''}
-    ${ms.length || ws.length ? `<div class="rings">${rings}</div>` : ''}
-    ${day ? `<div class="chips">${chip('Food', day[p + ' food'])}${chip('Target', day[p + ' target'])}${chip('Next gym day', day['Next gym day'])}</div>` : ''}
+    <div class="eyebrow">${esc(p)}'s food · ${esc(session)}</div>
+    ${rule ? `<div class="foodrule">${esc(rule)}</div>` : ''}
+    ${ms.length ? `<div class="rings">${rings}</div>` : ''}
+    ${day ? `<div class="chips">${chip('Target', day[p + ' target'])}</div>` : ''}
+  </section>`;
+}
+
+/* ---------- workout header ---------- */
+// Small on purpose so the exercises start near the top: session, a progress ring, the focus note.
+function renderWorkoutHead() {
+  const D = S.data, p = S.person, day = D.day;
+  const ws = D.workouts.filter(w => w.person === p), wd = ws.filter(w => w.done).length;
+  const session = (day && day.Session) || (ws[0] && ws[0].session) || 'Rest day';
+  const r = 22, c = 2 * Math.PI * r, f = ws.length ? wd / ws.length : 1;
+  const focus = day && day.Focus;
+  return `<section class="hero whead">
+    <div class="whrow"><div class="whtext"><div class="eyebrow">${esc(p)}'s workout</div><h1>${esc(session)}</h1>
+      ${ws.length ? `<div class="whsub">${wd === ws.length ? 'All done' : `${wd} of ${ws.length} exercises done`}</div>` : ''}</div>
+      <div class="whring"><svg viewBox="0 0 52 52"><circle class="trk" cx="26" cy="26" r="${r}"/>
+        <circle class="val" cx="26" cy="26" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - f)).toFixed(1)}"/></svg>
+        <b>${ws.length ? (wd === ws.length ? IC.check : `<span>${Math.round(f * 100)}<small>%</small></span>`) : IC.rest}</b></div></div>
+    ${focus ? `<button class="focus whfocus ${S.focusOpen ? 'open' : ''}" data-focus>${esc(focus)}</button>` : ''}
   </section>`;
 }
 
@@ -851,10 +956,17 @@ function renderWeek() {
 /* ---------- warm-up / cool-down ---------- */
 // The plan's Warm-up and Cool-down columns (one step per line) shown as checklists.
 // Ticks stay on this phone and don't count toward "workout done" or the streak.
-const ROUT = { wu: { col: 'Warm-up', title: 'Warm-up', icon: 'warm' }, cd: { col: 'Cool-down', title: 'Cool-down', icon: 'cool' } };
+const ROUT = { wu: { col: 'Warm-up', title: 'Warm-up', icon: 'warm' }, cd: { col: 'Cool-down', title: 'Cool-down', icon: 'cool' },
+  rd: { title: 'Active rest', icon: 'rest' } };
 const rKey = kind => `kk-${kind}:${S.data.date}:${S.person}`;
 const rTicks = kind => { try { return new Set(JSON.parse(localStorage.getItem(rKey(kind))) || []); } catch (e) { return new Set(); } };
+// daily step goals from the profiles (profiles/*.md)
+const STEPS = { Kaju: '7,000+', Kukkapilla: '8,000–10,000' };
 function routineLines(kind) {
+  if (kind === 'rd') { // rest day: the walk (length from the plan's focus note, e.g. "20-30 min walk") and steps
+    const m = String((S.data.day && S.data.day.Focus) || '').match(/(\d+\s*[-–]\s*\d+|\d+)\s*min(?:utes?)?\s+walk/i);
+    return [`Walk ${m ? m[1].replace(/\s*[-–]\s*/, '–') : '20–30'} min`, `Steps: ${STEPS[S.person] || '7,000+'}`];
+  }
   const t = S.data.day && S.data.day[ROUT[kind].col];
   return String(t || '').split(/\n|;/).map(x => x.trim()).filter(Boolean);
 }
@@ -871,31 +983,79 @@ function renderRoutine(kind) {
   </div>`;
 }
 
+/* ---------- exercises ---------- */
+// Only the "up next" exercise (first one not done) is open; the rest are one line and open on a tap.
+// Each open card has one dot per set: tapping a dot starts the rest timer, the last dot ticks the exercise.
+// Set ticks stay on this phone (like the warm-up); "Done" and the weight go to the Sheet as before.
+const NO_WEIGHT_EQUIP = /^(bodyweight|treadmill|bar)$/i;
+const isTimed = w => /\d\s*(s|sec|min)\b/i.test(w.reps || w.sets || '');
+// the kg box is hidden for bodyweight and timed moves, unless the plan or a log already has a weight
+const needsWeight = w => !(NO_WEIGHT_EQUIP.test(w.equipment || '') || isTimed(w)) || !!(w.targetKg || w.weight || w.last);
+const setsOf = w => w.setsN || +(String(w.sets || '').match(/^\s*(\d+)\s*[x×]/i) || [])[1] || 0;
+const sKey = id => `kk-sets:${S.data.date}:${id}`;
+function setCount(w) {
+  const n = setsOf(w);
+  if (w.done) return n;
+  return Math.min(+localStorage.getItem(sKey(w.id)) || 0, Math.max(0, n - 1));
+}
+function nextExercise() {
+  return S.data.workouts.find(w => w.person === S.person && !w.done) || null;
+}
+function exOpen(w, next) { return w.id in S.ex ? S.ex[w.id] : w === next; }
+
+function renderRestDay() {
+  const next = S.data.day && S.data.day['Next gym day'];
+  return `<div class="card restday"><div class="rdtop"><span class="rdico">${IC.rest}</span>
+      <div><b>No gym today</b><div class="meta">Recovery is part of the plan: walk, stretch, and still hit your protein.</div></div></div>
+      ${next ? `<div class="rdnext">${IC.dumbbell}<span><small>Next gym day</small>${esc(next)}</span></div>` : ''}</div>` +
+    renderRoutine('rd') + renderRoutine('wu') + renderRoutine('cd');
+}
+
+function renderExercise(w, n, next) {
+  const open = exOpen(w, next), isNext = w === next;
+  const sl = esc(setsLabel(w));
+  const head = `<button class="exhead" data-exopen aria-expanded="${open}">
+      <span class="extitle"><span class="title">${esc(w.exercise)}</span>${isNext ? '<span class="upnext">Up next</span>' : ''}</span>
+      ${open ? '' : `<span class="meta">${w.done
+        ? [w.weight ? `<b>${esc(w.weight)} kg</b>` : '', sl, w.notes ? esc(w.notes) : ''].filter(Boolean).join(' · ')
+        : [sl, w.targetKg ? `target ${esc(w.targetKg)} kg` : ''].filter(Boolean).join(' · ')}</span>`}
+      <span class="chev ${open ? 'open' : ''}">${IC.chev}</span></button>`;
+  let body = '';
+  if (open) {
+    const ns = setsOf(w), cnt = setCount(w), showNote = w.notes || S.notes.has(w.id);
+    body = `<div class="tags"><span class="tag"><b>${sl}</b></span>
+        ${w.targetKg ? `<span class="tag acc">Target <b style="color:inherit">${esc(w.targetKg)} kg</b></span>` : ''}
+        ${restOf(w) ? `<button class="tag" data-rest="${restOf(w)}" aria-label="Start rest timer">${IC.timer} rest ${esc(w.rest || fmtRest(restOf(w)))}</button>` : ''}
+        ${w.last ? `<button class="tag acc" data-fill aria-label="Use last weight">${IC.redo} Last: ${esc(w.last.weight)} kg · ${esc(dayMonth(w.last.date))}${w.last.notes ? ' · ' + esc(w.last.notes) : ''}</button>` : ''}
+        ${w.tip ? `<button class="tag" data-tip aria-expanded="${S.tips.has(w.id)}">${IC.info} Tips</button>` : ''}</div>
+      ${w.tip && S.tips.has(w.id) ? `<div class="extip"><b>Form:</b> ${esc(w.tip)}</div>` : ''}
+      ${ns ? `<div class="sets"><span class="slbl">Sets</span>${Array.from({ length: ns }, (_, i) =>
+        `<button class="sdot ${i < cnt ? 'on' : ''}" data-set="${i}" aria-label="Set ${i + 1}${i < cnt ? ' done' : ''}">${i < cnt ? IC.check : i + 1}</button>`).join('')}
+        <span class="scount">${cnt}/${ns}</span></div>` : ''}
+      <div class="inputs w">
+        ${needsWeight(w) ? `<div class="stepper">
+          <button data-step="-2.5" aria-label="Minus 2.5 kg">−2.5</button>
+          <div class="unit"><input type="number" inputmode="decimal" step="0.5" placeholder="Weight" value="${esc(w.weight)}" data-f="weight"></div>
+          <button data-step="2.5" aria-label="Plus 2.5 kg">+2.5</button>
+        </div>` : ''}
+        ${showNote ? `<input type="text" placeholder="Notes (reps, how it felt)" value="${esc(w.notes)}" data-f="notes">`
+          : `<button class="addnote" data-addnote>+ Add note</button>`}
+      </div>`;
+  }
+  return `<div class="card item ex ${w.done ? 'done' : ''} ${open ? 'open' : 'shut'} ${isNext ? 'next' : ''}" data-id="${esc(w.id)}" data-kind="w">
+    <button class="check ${w.done ? 'on' : ''}" aria-label="Done">${w.done ? IC.check : n}</button>
+    <div class="exbody">${head}${body}</div></div>`;
+}
+
 function renderWorkout() {
   const list = S.data.workouts.filter(w => w.person === S.person);
-  if (!list.length) return `<div class="card empty">${IC.rest}<b>Rest day</b>No workout planned for ${esc(S.person)}.<br>Go for a walk and get your steps in.</div>` +
-    renderRoutine('wu') + renderRoutine('cd');
-  const done = list.filter(w => w.done).length;
+  if (!list.length) return renderRestDay();
+  const done = list.filter(w => w.done).length, next = nextExercise();
   // keep the plan's numbering, but move finished exercises to the bottom
   const rows = list.map((w, i) => ({ w, n: i + 1 })).sort((a, b) => a.w.done - b.w.done);
   return renderRoutine('wu') + `<div class="sec"><h3>Exercises</h3><span>${done} of ${list.length} done</span></div>` +
-    rows.map(({ w, n }) => `<div class="card item ${w.done ? 'done' : ''}" data-id="${esc(w.id)}" data-kind="w">
-      <button class="check ${w.done ? 'on' : ''}" aria-label="Done">${w.done ? IC.check : n}</button>
-      <div><div class="title">${esc(w.exercise)}</div>
-        <div class="tags"><span class="tag"><b>${esc(setsLabel(w))}</b></span>
-          ${w.targetKg ? `<span class="tag acc">Target <b style="color:inherit">${esc(w.targetKg)} kg</b></span>` : ''}
-          ${restOf(w) ? `<button class="tag" data-rest="${restOf(w)}" aria-label="Start rest timer">${IC.timer} rest ${esc(w.rest || fmtRest(restOf(w)))}</button>` : ''}
-          ${w.last ? `<button class="tag acc" data-fill aria-label="Use last weight">${IC.redo} Last: ${esc(w.last.weight)} kg · ${esc(dayMonth(w.last.date))}${w.last.notes ? ' · ' + esc(w.last.notes) : ''}</button>` : ''}
-          ${w.tip ? `<button class="tag" data-tip aria-expanded="${S.tips.has(w.id)}">${IC.info} Tips</button>` : ''}</div>
-        ${w.tip && S.tips.has(w.id) ? `<div class="extip"><b>Form:</b> ${esc(w.tip)}</div>` : ''}
-        <div class="inputs w">
-          <div class="stepper">
-            <button data-step="-2.5" aria-label="Minus 2.5 kg">−2.5</button>
-            <div class="unit"><input type="number" inputmode="decimal" step="0.5" placeholder="Weight" value="${esc(w.weight)}" data-f="weight"></div>
-            <button data-step="2.5" aria-label="Plus 2.5 kg">+2.5</button>
-          </div>
-          <input type="text" placeholder="Notes (reps, how it felt)" value="${esc(w.notes)}" data-f="notes">
-        </div></div></div>`).join('') + (routineLines('cd').length ? '<div class="sec"><h3>After</h3></div>' + renderRoutine('cd') : '');
+    rows.map(({ w, n }) => renderExercise(w, n, next)).join('') +
+    (routineLines('cd').length ? '<div class="sec"><h3>After</h3></div>' + renderRoutine('cd') : '');
 }
 
 // newer rows have numbers (Sets, Reps, Rest (s)); older rows only the text columns
@@ -954,7 +1114,52 @@ function renderMeals() {
     }).join('') + '</div>';
 }
 
-function renderWeight() {
+/* ---------- charts ---------- */
+// One line chart for both body weight and strength. Tap or drag to see a point.
+// key: name of this chart; pts: [{date, kg}] oldest first; line: values the line goes through
+// (7-day average for weight, the points themselves for strength); tip(i): tooltip html.
+function lineChart(key, pts, line, smooth, tip, legend) {
+  const W = 600, H = 220, padL = 44, padR = 14, top = 30, bot = 34;
+  const t = d => new Date(d + 'T12:00:00').getTime();
+  const xs = pts.map(p => t(p.date)), all = pts.map(p => p.kg).concat(line);
+  const x0 = xs[0], x1 = xs[xs.length - 1];
+  const span = Math.max(...all) - Math.min(...all), padY = Math.max(0.3, span * 0.12);
+  const y0 = Math.floor(Math.min(...all) - padY), y1 = Math.ceil(Math.max(...all) + padY);
+  const X = v => padL + (v - x0) / ((x1 - x0) || 1) * (W - padL - padR);
+  const Y = v => top + (1 - (v - y0) / ((y1 - y0) || 1)) * (H - top - bot);
+  const P = line.map((v, i) => [X(xs[i]), Y(v)]);
+  let curve = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+    if (!smooth) { curve += ` L${p2[0].toFixed(1)},${p2[1].toFixed(1)}`; continue; }
+    // smooth curve (Catmull-Rom -> cubic Bezier)
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    curve += ` C${c1.map(n => n.toFixed(1))} ${c2.map(n => n.toFixed(1))} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  const area = curve + ` L${P[P.length - 1][0].toFixed(1)},${H - bot} L${P[0][0].toFixed(1)},${H - bot} Z`;
+  const grid = [y0, (y0 + y1) / 2, y1].map(v => `<line x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v === y0 ? '' : 'stroke-dasharray="4 6"'}/>
+    <text x="0" y="${Y(v) + 6}">${+v.toFixed(1)}</text>`).join('');
+  S.charts[key] = { W, xs: xs.map(X), ys: pts.map(p => Y(p.kg)), tip };
+  return `<div class="chartwrap" data-chart="${key}"><svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(key)} trend">
+    <defs><linearGradient id="g-${key}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".32"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    ${grid}
+    <path d="${area}" fill="url(#g-${key})"/>
+    ${smooth ? pts.map((p, i) => `<circle cx="${X(xs[i]).toFixed(1)}" cy="${Y(p.kg).toFixed(1)}" r="6" fill="var(--accent)" fill-opacity=".38"/>`).join('') : ''}
+    <path d="${curve}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    ${smooth ? '' : P.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="5.5" fill="var(--card)" stroke="var(--accent)" stroke-width="3"/>`).join('')}
+    <circle cx="${P[P.length - 1][0]}" cy="${P[P.length - 1][1]}" r="6.5" fill="var(--card)" stroke="var(--accent)" stroke-width="3.5"/>
+    <line class="cGuide" y1="${top - 6}" y2="${H - bot}" stroke="var(--muted)" stroke-dasharray="3 4" visibility="hidden"/>
+    <circle class="cDot" r="7" fill="var(--accent)" stroke="var(--card)" stroke-width="3" visibility="hidden"/>
+    <text x="${padL}" y="${H - 6}">${esc(dayMonth(pts[0].date))}</text>
+    <text x="${W - padR}" y="${H - 6}" text-anchor="end">${esc(dayMonth(pts[pts.length - 1].date))}</text></svg>
+    <div class="tip cTip" hidden></div></div>
+    <div class="clegend">${legend}<span style="margin-left:auto">Tap the chart</span></div>`;
+}
+
+/* ---------- progress tab ---------- */
+// Body weight (hero, weigh-in, trend, history), this week + streak, and strength per exercise.
+function renderProgress() {
   const pts = S.data.weights.filter(w => w.person === S.person);
   const todays = pts.find(w => w.date === S.data.date);
   const t = d => new Date(d + 'T12:00:00').getTime(), DAY = 864e5;
@@ -963,46 +1168,15 @@ function renderWeight() {
     const win = pts.filter((q, j) => j <= i && t(p.date) - t(q.date) < 7 * DAY);
     return Math.round(win.reduce((a, q) => a + q.kg, 0) / win.length * 10) / 10;
   });
-  let chart = '<div class="empty" style="padding:20px">Log a few weigh-ins to see the trend.</div>';
-  S.chart = null;
-  if (pts.length >= 2) {
-    const W = 600, H = 240, padL = 44, padR = 14, top = 46, bot = 34;
-    const xs = pts.map(p => t(p.date)), all = pts.map(p => p.kg).concat(avg);
-    const x0 = xs[0], x1 = xs[xs.length - 1];
-    const y0 = Math.floor(Math.min(...all) - 0.3), y1 = Math.ceil(Math.max(...all) + 0.3);
-    const X = v => padL + (v - x0) / ((x1 - x0) || 1) * (W - padL - padR);
-    const Y = v => top + (1 - (v - y0) / ((y1 - y0) || 1)) * (H - top - bot);
-    const P = avg.map((v, i) => [X(xs[i]), Y(v)]);
-    // smooth curve through the averages (Catmull-Rom -> cubic Bezier)
-    let curve = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
-    for (let i = 0; i < P.length - 1; i++) {
-      const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
-      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-      curve += ` C${c1.map(n => n.toFixed(1))} ${c2.map(n => n.toFixed(1))} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
-    }
-    const area = curve + ` L${P[P.length - 1][0].toFixed(1)},${H - bot} L${P[0][0].toFixed(1)},${H - bot} Z`;
-    const grid = [y0, (y0 + y1) / 2, y1].map(v => `<line x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v === y0 ? '' : 'stroke-dasharray="4 6"'}/>
-      <text x="0" y="${Y(v) + 6}">${+v.toFixed(1)}</text>`).join('');
-    S.chart = { pts, avg, xs: xs.map(X), W, ys: pts.map(p => Y(p.kg)) };
-    chart = `<div class="chartwrap" id="chart"><svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Body weight trend">
-      <defs><linearGradient id="wg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".32"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
-      ${grid}
-      <path d="${area}" fill="url(#wg)"/>
-      ${pts.map((p, i) => `<circle cx="${X(xs[i]).toFixed(1)}" cy="${Y(p.kg).toFixed(1)}" r="6" fill="var(--accent)" fill-opacity=".38"/>`).join('')}
-      <path d="${curve}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="${P[P.length - 1][0]}" cy="${P[P.length - 1][1]}" r="6.5" fill="var(--card)" stroke="var(--accent)" stroke-width="3.5"/>
-      <line id="cGuide" y1="${top - 6}" y2="${H - bot}" stroke="var(--muted)" stroke-dasharray="3 4" visibility="hidden"/>
-      <circle id="cDot" r="7" fill="var(--accent)" stroke="var(--card)" stroke-width="3" visibility="hidden"/>
-      <text x="${padL}" y="${H - 6}">${esc(dayMonth(pts[0].date))}</text>
-      <text x="${W - padR}" y="${H - 6}" text-anchor="end">${esc(dayMonth(pts[pts.length - 1].date))}</text></svg>
-      <div class="tip" id="cTip" hidden></div></div>
-      <div class="clegend"><span><i></i>Weigh-in</span><span><i class="ln"></i>7-day average</span><span style="margin-left:auto">Tap the chart</span></div>`;
-  }
+  S.charts = {};
+  const chart = pts.length >= 2
+    ? lineChart('weight', pts, avg, true, i => `${esc(dayMonth(pts[i].date))} · <b>${pts[i].kg} kg</b><br>avg ${avg[i]} kg`,
+        '<span><i></i>Weigh-in</span><span><i class="ln"></i>7-day average</span>')
+    : '<div class="empty" style="padding:20px">Log a few weigh-ins to see the trend.</div>';
   const first = pts[0], lastP = pts[pts.length - 1], lastAvg = avg[avg.length - 1];
   const change = pts.length >= 2 ? +(avg[avg.length - 1] - avg[0]).toFixed(1) : null;
   return `<section class="hero">
-      <div class="eyebrow">${esc(S.person)}'s body weight</div>
+      <div class="eyebrow">${esc(S.person)}'s progress</div>
       <div class="big">${lastP ? lastP.kg : '—'}<small> kg</small></div>
       <div class="focus">${lastP ? 'Last weigh-in ' + esc(dayMonth(lastP.date)) + (pts.length > 1 ? ` · 7-day average ${lastAvg} kg` : '') : 'No weigh-ins yet'}</div>
       ${change !== null ? `<div class="badge">${change > 0 ? '▲ +' : change < 0 ? '▼ ' : ''}${change} kg (average) since ${esc(dayMonth(first.date))}</div>` : ''}
@@ -1013,26 +1187,46 @@ function renderWeight() {
         <div class="unit"><input id="kg" type="number" inputmode="decimal" step="0.1" placeholder="Weight" value="${todays ? todays.kg : ''}"></div>
         <button class="btn" id="saveKg">Save</button></div>
       <p class="meta" style="margin:10px 0 0">Weigh in the morning, after the toilet, before food.</p></div>
-    <div class="sec"><h3>Trend</h3><span>${pts.length} weigh-in${pts.length === 1 ? "" : "s"}</span></div>
+    ${renderWeek()}
+    <div class="sec"><h3>Body weight</h3><span>${pts.length} weigh-in${pts.length === 1 ? '' : 's'}</span></div>
     <div class="card">${chart}</div>
-    ${pts.length ? `<div class="sec"><h3>History</h3></div><div class="card wlist">${pts.map((w, i) => {
+    ${renderStrength()}
+    ${pts.length ? `<div class="sec"><h3>Weigh-in history</h3></div><div class="card wlist">${pts.map((w, i) => {
       const d = i ? +(w.kg - pts[i - 1].kg).toFixed(1) : 0;
       return `<div><span>${esc(pretty(w.date))}</span><span><b>${w.kg} kg</b>${i ? `<em class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '+' : ''}${d}</em>` : ''}</span></div>`;
     }).reverse().slice(0, 14).join('')}</div>` : ''}`;
 }
 
-// tap or drag on the chart: show the nearest weigh-in
+// Strength: weight used for one exercise over the sessions (from the Workouts tab, via getDay's history)
+function renderStrength() {
+  const hist = ((S.data.history || {})[S.person] || []).filter(h => h.pts.length);
+  const head = '<div class="sec"><h3>Strength</h3><span>kg used per session</span></div>';
+  if (!hist.length) return head + '<div class="card empty" style="padding:20px">Type the weight you lift on the Workout tab and each exercise\'s progress shows up here.</div>';
+  const h = hist.find(x => x.id === S.strength) || hist[0];
+  const pts = h.pts, firstKg = pts[0].kg, lastKg = pts[pts.length - 1].kg, best = Math.max(...pts.map(p => p.kg));
+  const diff = +(lastKg - firstKg).toFixed(1);
+  const body = pts.length >= 2
+    ? lineChart('strength', pts, pts.map(p => p.kg), false, i => `${esc(dayMonth(pts[i].date))} · <b>${pts[i].kg} kg</b>`, '<span><i></i>Session</span>')
+    : `<div class="empty" style="padding:16px">One session so far (${esc(dayMonth(pts[0].date))}, ${pts[0].kg} kg). The chart starts after the next one.</div>`;
+  return head + `<div class="card">
+    <div class="exchips">${hist.map(x => `<button class="exchip ${x === h ? 'on' : ''}" data-strength="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>
+    <div class="sstats"><div><small>Now</small><b>${lastKg} kg</b></div><div><small>Best</small><b>${best} kg</b></div>
+      <div><small>Since ${esc(dayMonth(pts[0].date))}</small><b class="${diff > 0 ? 'upg' : ''}">${diff > 0 ? '+' : ''}${diff} kg</b></div></div>
+    ${body}</div>`;
+}
+
+// tap or drag on a chart: show the nearest point
 function chartTip(e) {
-  const wrap = e.target.closest('#chart'), C = S.chart;
-  if (!wrap || !C) return;
+  const wrap = e.target.closest('.chartwrap'), C = wrap && S.charts[wrap.dataset.chart];
+  if (!C) return;
   const r = wrap.querySelector('svg').getBoundingClientRect(), k = r.width / C.W;
   const x = (e.clientX - r.left) / k;
   let i = 0;
   C.xs.forEach((v, j) => { if (Math.abs(v - x) < Math.abs(C.xs[i] - x)) i = j; });
-  const g = $('#cGuide'), d = $('#cDot'), tip = $('#cTip');
+  const g = wrap.querySelector('.cGuide'), d = wrap.querySelector('.cDot'), tip = wrap.querySelector('.cTip');
   g.setAttribute('x1', C.xs[i]); g.setAttribute('x2', C.xs[i]); g.setAttribute('visibility', 'visible');
   d.setAttribute('cx', C.xs[i]); d.setAttribute('cy', C.ys[i]); d.setAttribute('visibility', 'visible');
-  tip.innerHTML = `${esc(dayMonth(C.pts[i].date))} · <b>${C.pts[i].kg} kg</b><br>avg ${C.avg[i]} kg`;
+  tip.innerHTML = C.tip(i);
   tip.hidden = false;
   const left = Math.min(Math.max(C.xs[i] * k, tip.offsetWidth / 2), r.width - tip.offsetWidth / 2);
   tip.style.left = left + 'px';
@@ -1055,6 +1249,25 @@ function persistItem(it, kind, date) {
 }
 
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+// Tick or untick an exercise (from its check button or its last set dot). A ticked exercise folds
+// to one line and the next one opens; the rest timer starts, or confetti if it was the last one.
+function markDone(card, val) {
+  const it = find(card);
+  it.done = val;
+  delete S.ex[it.id];
+  if (val) localStorage.setItem(sKey(it.id), setsOf(it));
+  render();
+  if (val) {
+    const nc = document.querySelector(`[data-id="${CSS.escape(it.id)}"] .check`);
+    if (nc) nc.classList.add('pop');
+    buzz(15);
+    const mine = S.data.workouts.filter(w => w.person === S.person);
+    if (mine.every(w => w.done)) { stopRest(); confetti(); toast('Workout complete. Great job!'); }
+    else if (restOf(it)) startRest(restOf(it));
+  }
+  persist(card);
+}
 // Short-delay saves (the ±2.5 kg buttons). The row is captured now, so the save still goes out
 // right if the day changes or a fresh copy of the day arrives before it fires.
 const saveT = {};
@@ -1087,20 +1300,51 @@ $('#main').addEventListener('click', async e => {
   }
   const go = e.target.closest('[data-go]');
   if (go) { if (go.dataset.go !== S.data.date) load(go.dataset.go); return; }
+  if (e.target.closest('[data-focus]')) { S.focusOpen = !S.focusOpen; render(); return; }
+  const st = e.target.closest('[data-strength]');
+  if (st) {
+    const sl = st.parentNode.scrollLeft; // keep the chip row where it was
+    S.strength = st.dataset.strength; localStorage.setItem('kk-strength', S.strength); render();
+    const row = $('.exchips'); if (row) row.scrollLeft = sl;
+    buzz(8); return;
+  }
+  const exo = e.target.closest('[data-exopen]');
+  if (exo) {
+    const it = find(rowOf(exo));
+    S.ex[it.id] = !exOpen(it, nextExercise()); render(); return;
+  }
+  const an = e.target.closest('[data-addnote]');
+  if (an) {
+    const id = rowOf(an).dataset.id; S.notes.add(id); render();
+    const inp = document.querySelector(`[data-id="${CSS.escape(id)}"] [data-f=notes]`); if (inp) inp.focus();
+    return;
+  }
+  const sd = e.target.closest('[data-set]');
+  if (sd) {
+    const card = rowOf(sd), it = find(card), ns = setsOf(it), i = +sd.dataset.set, cur = setCount(it);
+    const nc = i + 1 === cur ? i : i + 1; // tapping the last ticked dot unticks it
+    localStorage.setItem(sKey(it.id), nc);
+    if (nc === ns && !it.done) return markDone(card, true);   // last set: the exercise is done
+    if (nc < ns && it.done) return markDone(card, false);
+    render();
+    if (nc > cur) {
+      buzz(12);
+      const nd = document.querySelector(`[data-id="${CSS.escape(it.id)}"] [data-set="${nc - 1}"]`);
+      if (nd) nd.classList.add('pop');
+      if (restOf(it)) startRest(restOf(it));
+    }
+    return;
+  }
   const chk = e.target.closest('.check');
   if (chk) {
     const card = rowOf(chk), it = find(card), isW = card.dataset.kind === 'w', k = isW ? 'done' : 'eaten';
+    if (isW) return markDone(card, !it.done);
     it[k] = !it[k];
     render();
     if (it[k]) {
       const nc = document.querySelector(`[data-id="${CSS.escape(it.id)}"] .check`);
       if (nc) nc.classList.add('pop');
       buzz(15);
-      if (isW) {
-        const mine = S.data.workouts.filter(w => w.person === S.person);
-        if (mine.every(w => w.done)) { stopRest(); confetti(); toast('Workout complete. Great job!'); }
-        else if (restOf(it)) startRest(restOf(it));
-      }
     }
     persist(card);
     return;
@@ -1268,7 +1512,7 @@ document.addEventListener('click', e => {
 // Swipe left/right on the page to change day
 let sw = null;
 $('#main').addEventListener('touchstart', e => {
-  sw = e.target.closest('input, button, svg, #chart') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  sw = e.target.closest('input, button, svg, .chartwrap, .exchips') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
 }, { passive: true });
 $('#main').addEventListener('touchend', e => {
   if (!sw || !S.data) return;
