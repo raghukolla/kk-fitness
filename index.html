@@ -429,11 +429,177 @@
   .keypad button:active { transform: scale(.93); background: var(--accent-soft); }
   .keypad button.ghost { background: transparent; }
   .keypad svg.i { width: 24px; height: 24px; }
-  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  main.anim > * { animation: rise .35s both; }
-  main.anim > *:nth-child(2) { animation-delay: .03s; } main.anim > *:nth-child(3) { animation-delay: .06s; }
-  main.anim > *:nth-child(4) { animation-delay: .09s; } main.anim > *:nth-child(n+5) { animation-delay: .12s; }
-  @media (prefers-reduced-motion: reduce) { main.anim > * { animation: none; } }
+  /* =================== animations =================== */
+  /* cards arrive one after another (delay --d set per card); sideways when changing tab (--sx) */
+  @keyframes rise { from { opacity: 0; transform: translate(var(--sx, 0px), var(--sy, 16px)) scale(.985); } to { opacity: 1; transform: none; } }
+  main.anim > * { animation: rise .5s cubic-bezier(.2,.9,.3,1.15) both; animation-delay: var(--d, 0s); }
+  main.from-right { --sx: 34px; --sy: 0px; }
+  main.from-left { --sx: -34px; --sy: 0px; }
+
+  /* living header: the gradient drifts and the two soft circles float (--t keeps it smooth across redraws) */
+  .hero { background-size: 220% 220%; animation: herodrift 14s ease-in-out infinite alternate; animation-delay: var(--t, 0s); }
+  main.anim > .hero { animation: rise .5s cubic-bezier(.2,.9,.3,1.15) both, herodrift 14s ease-in-out infinite alternate;
+                      animation-delay: var(--d, 0s), var(--t, 0s); }
+  @keyframes herodrift { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+  .hero::after { animation: float1 9s ease-in-out infinite alternate; animation-delay: var(--t, 0s); }
+  .hero::before { animation: float2 11s ease-in-out infinite alternate; animation-delay: var(--t, 0s); }
+  @keyframes float1 { to { transform: translate(-22px, 16px) scale(1.1); } }
+  @keyframes float2 { to { transform: translate(20px, -14px) scale(1.15); } }
+
+  /* particles: sparks, stars, embers and a ring, thrown from an element (see burst()) */
+  .burst { position: fixed; z-index: 30; pointer-events: none; width: 0; height: 0; }
+  .burst i { position: absolute; left: 0; top: 0; }
+  .bring { border-radius: 50%; border: 3px solid var(--c); animation: bring .6s ease-out forwards; }
+  @keyframes bring { from { opacity: .9; transform: translate(-50%,-50%) scale(.8); } to { opacity: 0; transform: translate(-50%,-50%) scale(2.3); } }
+  .bspark { width: var(--s); height: var(--s); margin: calc(var(--s) / -2); border-radius: 50%; background: var(--c);
+            animation: fly .7s cubic-bezier(.2,.8,.3,1) both; }
+  .bstar { width: calc(var(--s) * 2.4); height: calc(var(--s) * 2.4); margin: calc(var(--s) * -1.2); background: var(--c);
+           clip-path: polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+           animation: fly .9s cubic-bezier(.2,.8,.3,1) both; }
+  .bember { width: var(--s); height: var(--s); margin: calc(var(--s) / -2); border-radius: 50%; background: var(--c);
+            box-shadow: 0 0 8px var(--c); animation: fly 1.4s cubic-bezier(.1,.6,.3,1) both; }
+  @keyframes fly { 0% { transform: translate(0,0) scale(.3); opacity: 1; } 70% { opacity: 1; }
+                   100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(200deg); opacity: 0; } }
+
+  /* banners: streak milestones, protein target */
+  .banner { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 96px); z-index: 25; transform: translateX(-50%);
+            display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; color: #fff;
+            font-size: 17px; white-space: nowrap; box-shadow: 0 14px 34px -10px rgba(0,0,0,.45);
+            background: linear-gradient(135deg, var(--g1), var(--g2)); animation: bannerin .6s cubic-bezier(.3,1.6,.5,1) both; }
+  .banner b { font-weight: 800; }
+  .banner small { display: block; font-size: 12px; opacity: .9; font-weight: 600; }
+  .banner.fire { background: linear-gradient(135deg, #ff6b00, #ff2e63); }
+  .banner.gold { background: linear-gradient(135deg, #f59f00, #ffcc33); color: #3b2500; }
+  .banner .bflame { font-size: 30px; display: inline-block; animation: flicker 1s ease-in-out infinite; }
+  .banner.out { animation: bannerout .4s ease-in forwards; }
+  @keyframes bannerin { from { opacity: 0; transform: translateX(-50%) translateY(-30px) scale(.6); } to { opacity: 1; transform: translateX(-50%); } }
+  @keyframes bannerout { to { opacity: 0; transform: translateX(-50%) translateY(-24px) scale(.9); } }
+
+  /* ticks draw themselves */
+  .check.pop svg path, .sdot.pop svg path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw .35s .08s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  /* exercise complete: a colour wash sweeps the card before it folds away; the next card glows in */
+  .ex { position: relative; overflow: hidden; }
+  .ex.wash::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(100deg, transparent 0%, color-mix(in srgb, var(--accent) 30%, transparent) 45%,
+      color-mix(in srgb, var(--g2) 40%, transparent) 55%, transparent 100%);
+    animation: wash .45s ease-out forwards; }
+  @keyframes wash { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  .ex.glowin { animation: glowin 1.1s ease-out; }
+  @keyframes glowin { 0% { box-shadow: var(--shadow), 0 0 0 0 var(--accent); }
+                      35% { box-shadow: var(--shadow), 0 0 0 7px color-mix(in srgb, var(--accent) 35%, transparent); }
+                      100% { box-shadow: var(--shadow), 0 0 0 2px var(--accent); } }
+
+  /* set dots: the count flips like a scoreboard */
+  .scount.flip { display: inline-block; animation: flip .4s ease-out; }
+  @keyframes flip { from { transform: perspective(200px) rotateX(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* new best: a gold badge stamps onto the card */
+  .tag.best { background: linear-gradient(135deg, #ffd23f, #ffb703); color: #3b2500; font-weight: 800; }
+  .tag.best.stamp { animation: stamp .55s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes stamp { 0% { transform: scale(2.4) rotate(-14deg); opacity: 0; } 60% { transform: scale(.9) rotate(3deg); opacity: 1; } 100% { transform: none; } }
+
+  /* weight box: the number rolls up or down */
+  .stepper .unit { background: var(--field); border-radius: 12px; overflow: hidden; }
+  .stepper input { background: transparent; }
+  .stepper input:focus { background: var(--card); }
+  .stepper input.rollup { animation: rollup .3s cubic-bezier(.2,.8,.3,1.2); }
+  .stepper input.rolldn { animation: rolldn .3s cubic-bezier(.2,.8,.3,1.2); }
+  @keyframes rollup { from { transform: translateY(70%); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes rolldn { from { transform: translateY(-70%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* rest timer: breathes while counting, heartbeat and orange to red in the last 3 seconds, rings out at zero */
+  #timer:not(.over) .tr { animation: breathe 2s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: rotate(-90deg) scale(1.12); } }
+  #timer { transition: background .3s; }
+  #timer.final { background: linear-gradient(135deg, #ff9f1c, #ff6b00); box-shadow: 0 10px 30px -8px #ff6b00;
+                 animation: heartbeat .9s ease-in-out infinite; }
+  #timer.final.red { background: linear-gradient(135deg, #ff5a36, #e5173f); box-shadow: 0 10px 30px -8px #e5173f; }
+  @keyframes heartbeat { 0%, 100% { transform: translateX(-50%) scale(1); } 15% { transform: translateX(-50%) scale(1.1); }
+                         30% { transform: translateX(-50%) scale(1); } 45% { transform: translateX(-50%) scale(1.06); } }
+  #timer.over::after { content: ""; position: absolute; inset: -3px; border-radius: 999px; border: 3px solid var(--g2);
+                       animation: ringout .7s ease-out 3; pointer-events: none; }
+  @keyframes ringout { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.35, 1.9); } }
+
+  /* workout summary sheet */
+  #sheet { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
+  #sheet .sheetbg { position: absolute; inset: 0; background: rgba(0,0,0,.45); animation: fadein .3s both; }
+  #sheet .sheetcard { position: relative; width: min(640px, 100%); background: var(--card); border-radius: 28px 28px 0 0;
+    padding: 26px 22px calc(22px + env(safe-area-inset-bottom)); text-align: center;
+    animation: sheetup .6s cubic-bezier(.3,1.35,.5,1) both; }
+  #sheet.out .sheetcard { animation: sheetdown .3s ease-in forwards; }
+  #sheet.out .sheetbg { animation: fadeout .3s forwards; }
+  #sheet .trophy { font-size: 52px; line-height: 1; display: inline-block; animation: trophy 1s cubic-bezier(.3,1.6,.5,1) .2s both; }
+  #sheet h2 { margin: 8px 0 2px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+  .sumgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 18px 0 12px; }
+  .sumgrid div { border-radius: 16px; padding: 12px; background: var(--accent-soft); }
+  .sumgrid b { display: block; font-size: 26px; font-weight: 800; color: var(--accent); letter-spacing: -.02em; }
+  .sumgrid small { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .bestlist { font-weight: 700; color: #b77900; margin: 0 0 14px; }
+  #sheet .btn { width: 100%; padding: 13px; font-size: 16px; }
+  @keyframes sheetup { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes sheetdown { to { transform: translateY(100%); } }
+  @keyframes trophy { from { transform: scale(0) rotate(-30deg); } to { transform: none; } }
+  @keyframes fadein { from { opacity: 0; } }
+  @keyframes fadeout { to { opacity: 0; } }
+
+  /* meals: the eaten line fills down the timeline, "up next" gets a moving shine, protein ring turns gold */
+  .tl.fillnow::before { animation: linefill .7s ease-out both; transform-origin: top; }
+  @keyframes linefill { from { transform: scaleY(0); } to { transform: none; } }
+  .tl.next > .card { position: relative; overflow: hidden; }
+  .tl.next > .card::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+    animation: shine 4s ease-in-out infinite; transform: translateX(-120%); }
+  @media (prefers-color-scheme: dark) { .tl.next > .card::after { background: linear-gradient(100deg, transparent, rgba(255,255,255,.12), transparent); } }
+  @keyframes shine { 0% { transform: translateX(-120%); } 30%, 100% { transform: translateX(260%); } }
+  .ring.gold .val { stroke: #ffd23f; }
+  .ring.gold .rv { animation: goldpop .8s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes goldpop { 30% { transform: scale(1.18); filter: drop-shadow(0 0 10px #ffd23f); } }
+
+  /* progress: charts draw themselves, dots pop in */
+  .cline { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawline 1.2s cubic-bezier(.6,.1,.3,1) .1s forwards; }
+  @keyframes drawline { to { stroke-dashoffset: 0; } }
+  .carea { animation: fadein .9s .6s both; }
+  .cdot { transform-box: fill-box; transform-origin: center; animation: dotpop .45s cubic-bezier(.3,1.7,.5,1) both; }
+  @keyframes dotpop { from { transform: scale(0); } }
+
+  /* streak flame flickers; week dots bounce in left to right; today's dot breathes */
+  .streak:not(.zero) svg.i { transform-origin: 50% 90%; animation: flicker 1.4s ease-in-out infinite; }
+  @keyframes flicker { 0%, 100% { transform: scale(1) rotate(0); } 25% { transform: scale(1.08, .95) rotate(-4deg); }
+                       50% { transform: scale(.95, 1.08) rotate(3deg); } 75% { transform: scale(1.05) rotate(-2deg); } }
+  main.anim .wd .wdot { animation: dotin .5s cubic-bezier(.3,1.7,.5,1) both; animation-delay: calc(var(--i) * 60ms + .2s); }
+  .wd.today .wdot { animation: breathglow 2.4s ease-in-out infinite; }
+  main.anim .wd.today .wdot { animation: dotin .5s cubic-bezier(.3,1.7,.5,1) both, breathglow 2.4s ease-in-out infinite;
+                              animation-delay: calc(var(--i) * 60ms + .2s), 0s; }
+  @keyframes dotin { from { transform: scale(0); opacity: 0; } }
+  @keyframes breathglow { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent); } }
+
+  /* person switch: the pill squishes as it slides; a colour wave washes over the app */
+  .seg.bounce::before { animation: squish .5s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes squish { 30% { scale: 1.06 .86; } 65% { scale: .97 1.05; } }
+  .wave { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+
+  /* tab bar: one pill slides between tabs; the chosen icon wiggles */
+  .tabbar { isolation: isolate; }
+  .tabbar button.on .ic { background: transparent; }
+  #tpill { position: absolute; left: 0; z-index: -1; border-radius: 999px; background: var(--accent-soft);
+           transition: transform .5s cubic-bezier(.3,1.45,.5,1), background .3s; }
+  .tabbar .ic.wiggle svg { animation: wiggle .55s ease-in-out; }
+  @keyframes wiggle { 0%, 100% { transform: none; } 20% { transform: rotate(-14deg) scale(1.2); } 45% { transform: rotate(10deg) scale(1.15); }
+                      70% { transform: rotate(-5deg) scale(1.05); } }
+
+  /* every button squishes a little when pressed */
+  button { transition: transform .12s; }
+  button:active { transform: scale(.96); }
+  #timer button:active, .tabbar button:active { transform: scale(.92); }
+
+  /* phone set to reduce motion: no movement */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+                             animation-delay: 0s !important; transition-duration: .001ms !important; }
+  }
+
 </style>
 </head>
 <body data-p="Kaju">
@@ -454,6 +620,7 @@
 </header>
 <main id="main"><div class="empty">Loading…</div></main>
 <nav class="tabbar" id="tabs">
+  <span id="tpill"></span>
   <button data-t="workout"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg></span>Workout</button>
   <button data-t="meals"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.2 1-3.5 3.6-3.5 8H17"/></svg></span>Meals</button>
   <button data-t="progress"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5.5-5.5 4 4L21 7M15 7h6v6"/></svg></span>Progress</button>
@@ -540,6 +707,8 @@ const S = {
   notes: new Set(), // exercises whose notes box was opened with "+ Add note"
   focusOpen: false, // the plan's focus text, shown in full
   charts: {},       // data behind each chart, for the tap tooltip
+  bestShown: new Set(), // "New best" already celebrated (exercise id : weight)
+  enter: null,      // 'from-left' / 'from-right' while a tab change slides in
   strength: localStorage.getItem('kk-strength') || '' // exercise shown in the Progress strength chart
 };
 const $ = s => document.querySelector(s);
@@ -832,6 +1001,7 @@ function render(animate) {
   $('#todayBtn').hidden = D.date === D.today;
   applyPerson();
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
+  placeTabPill();
 
   let html;
   if (S.tab === 'workout') html = renderWorkoutHead() + renderWorkout();
@@ -843,7 +1013,13 @@ function render(animate) {
   const before = {};
   if (!animate) m.querySelectorAll('[data-id]').forEach(el => (before[el.dataset.id] = el.getBoundingClientRect().top));
   m.classList.toggle('anim', !!animate);
+  m.classList.remove('from-left', 'from-right');
+  if (animate && S.enter) m.classList.add(S.enter);
+  S.enter = null;
   m.innerHTML = html;
+  // keep the header's drifting gradient smooth across redraws
+  m.querySelectorAll('.hero').forEach(h => h.style.setProperty('--t', -(Date.now() / 1000 % 28).toFixed(2) + 's'));
+  if (animate) fxOpen(m);
   if (!animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
     m.querySelectorAll('[data-id]').forEach(el => {
       const dy = before[el.dataset.id] - el.getBoundingClientRect().top;
@@ -867,9 +1043,9 @@ function targetProtein() {
   const m = t && t.match(/(\d+)(?:\s*[-–]\s*\d+)?\s*g\s*protein/i);
   return m ? +m[1] : 0;
 }
-function ring(frac, center, label, sub) {
+function ring(frac, center, label, sub, cls = '') {
   const r = 31, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac || 0));
-  return `<div class="ring"><div class="rv"><svg viewBox="0 0 76 76"><circle class="trk" cx="38" cy="38" r="${r}"/>
+  return `<div class="ring ${cls}"><div class="rv"><svg viewBox="0 0 76 76"><circle class="trk" cx="38" cy="38" r="${r}"/>
     <circle class="val" cx="38" cy="38" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - f)).toFixed(1)}"/></svg>
     <b><span>${center}</span></b></div><span><b>${label}</b>${sub}</span></div>`;
 }
@@ -882,9 +1058,9 @@ function renderHero() {
   const session = (day && day.Session) || (ws[0] && ws[0].session) || 'Rest day';
   const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
   // Meals tab header: the day's food rules up front, then calories, protein and meals eaten
-  const rings = ring(kT ? kG / kT : 0, `${pct(kG, kT)}<small>%</small>`, 'Calories', `${kG.toLocaleString()} / ${kT.toLocaleString()}`) +
-    ring(pT ? pG / pT : 0, `${pG}<small>g</small>`, 'Protein', pT > pG ? `${pT - pG} g to go` : 'target hit') +
-    ring(ms.length ? eaten.length / ms.length : 0, `${eaten.length}<small>/${ms.length}</small>`, 'Meals', 'eaten');
+  const rings = ring(kT ? kG / kT : 0, `${cnt(pct(kG, kT))}<small>%</small>`, 'Calories', `${cnt(kG)} / ${kT.toLocaleString()}`) +
+    ring(pT ? pG / pT : 0, `${cnt(pG)}<small>g</small>`, 'Protein', pT > pG ? `${pT - pG} g to go` : 'target hit', `prot ${pT && pG >= pT ? 'gold' : ''}`) +
+    ring(ms.length ? eaten.length / ms.length : 0, `${cnt(eaten.length)}<small>/${ms.length}</small>`, 'Meals', 'eaten');
   const chip = (k, v) => v ? `<div class="chip"><b>${k}</b>${esc(v)}</div>` : '';
   const rule = day && day[p + ' food'];
   return `<section class="hero">
@@ -908,7 +1084,7 @@ function renderWorkoutHead() {
       ${ws.length ? `<div class="whsub">${wd === ws.length ? 'All done' : `${wd} of ${ws.length} exercises done`}</div>` : ''}</div>
       <div class="whring"><svg viewBox="0 0 52 52"><circle class="trk" cx="26" cy="26" r="${r}"/>
         <circle class="val" cx="26" cy="26" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - f)).toFixed(1)}"/></svg>
-        <b>${ws.length ? (wd === ws.length ? IC.check : `<span>${Math.round(f * 100)}<small>%</small></span>`) : IC.rest}</b></div></div>
+        <b>${ws.length ? (wd === ws.length ? IC.check : `<span>${cnt(Math.round(f * 100))}<small>%</small></span>`) : IC.rest}</b></div></div>
     ${focus ? `<button class="focus whfocus ${S.focusOpen ? 'open' : ''}" data-focus>${esc(focus)}</button>` : ''}
   </section>`;
 }
@@ -937,7 +1113,7 @@ function renderWeek() {
   const n = streakNow();
   const flame = svg('M12 22c4 0 7-2.8 7-7 0-4.2-3.2-6.6-4.2-10.5C12.6 6 11.8 8.4 12 10.5 10.8 9.7 10 8.3 9.8 6.6 7 8.8 5 11.6 5 15c0 4.2 3 7 7 7z');
   return `<div class="sec"><h3>This week</h3><span class="streak ${n ? '' : 'zero'}">${flame}${n ? `${n}-day streak` : 'Start a streak today'}</span></div>
-    <div class="card week"><div class="wdays">${days.map(d => {
+    <div class="card week"><div class="wdays">${days.map((d, i) => {
       const dt = new Date(d.date + 'T12:00:00');
       const letter = dt.toLocaleDateString(undefined, { weekday: 'narrow' });
       let cls = '', inner = '', style = '';
@@ -945,7 +1121,7 @@ function renderWeek() {
       else if (d.wd > 0) { cls = 'part'; style = `--f:${(d.wd / d.w).toFixed(2)}`; inner = `<span>${d.wd}</span>`; }
       else if (d.w > 0) { cls = 'gym'; inner = svg('M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11'); }
       else if (d.m > 0) { cls = 'rest'; inner = '<span>R</span>'; }
-      return `<button class="wd ${d.date === S.data.date ? 'sel' : ''} ${d.date === S.data.today ? 'today' : ''}" data-go="${esc(d.date)}"
+      return `<button class="wd ${d.date === S.data.date ? 'sel' : ''} ${d.date === S.data.today ? 'today' : ''}" style="--i:${i}" data-go="${esc(d.date)}"
           aria-label="${esc(pretty(d.date))}"><small>${esc(letter)}</small><span class="wdot ${cls}" style="${style}">${inner}</span>
           <i class="wmeal"><i style="width:${d.m ? Math.round(d.me / d.m * 100) : 0}%"></i></i></button>`;
     }).join('')}</div>
@@ -1017,7 +1193,7 @@ function renderExercise(w, n, next) {
   const head = `<button class="exhead" data-exopen aria-expanded="${open}">
       <span class="extitle"><span class="title">${esc(w.exercise)}</span>${isNext ? '<span class="upnext">Up next</span>' : ''}</span>
       ${open ? '' : `<span class="meta">${w.done
-        ? [w.weight ? `<b>${esc(w.weight)} kg</b>` : '', sl, w.notes ? esc(w.notes) : ''].filter(Boolean).join(' · ')
+        ? [w.weight ? `<b>${esc(w.weight)} kg${isBest(w) ? ' ★' : ''}</b>` : '', sl, w.notes ? esc(w.notes) : ''].filter(Boolean).join(' · ')
         : [sl, w.targetKg ? `target ${esc(w.targetKg)} kg` : ''].filter(Boolean).join(' · ')}</span>`}
       <span class="chev ${open ? 'open' : ''}">${IC.chev}</span></button>`;
   let body = '';
@@ -1025,6 +1201,7 @@ function renderExercise(w, n, next) {
     const ns = setsOf(w), cnt = setCount(w), showNote = w.notes || S.notes.has(w.id);
     body = `<div class="tags"><span class="tag"><b>${sl}</b></span>
         ${w.targetKg ? `<span class="tag acc">Target <b style="color:inherit">${esc(w.targetKg)} kg</b></span>` : ''}
+        ${isBest(w) ? '<span class="tag best">★ New best</span>' : ''}
         ${restOf(w) ? `<button class="tag" data-rest="${restOf(w)}" aria-label="Start rest timer">${IC.timer} rest ${esc(w.rest || fmtRest(restOf(w)))}</button>` : ''}
         ${w.last ? `<button class="tag acc" data-fill aria-label="Use last weight">${IC.redo} Last: ${esc(w.last.weight)} kg · ${esc(dayMonth(w.last.date))}${w.last.notes ? ' · ' + esc(w.last.notes) : ''}</button>` : ''}
         ${w.tip ? `<button class="tag" data-tip aria-expanded="${S.tips.has(w.id)}">${IC.info} Tips</button>` : ''}</div>
@@ -1093,7 +1270,7 @@ function renderMeals() {
   return `<div class="sec"><h3>Macros</h3><span>${sum(eaten, 'kcal').toLocaleString()} of ${sum(list, 'kcal').toLocaleString()} kcal eaten</span></div>
     <div class="card macros2">
       <div class="donut"><svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="${r}" stroke="var(--field)"/>${arcs}</svg>
-        <b><span>${sum(list, 'kcal').toLocaleString()}<small>kcal plan</small></span></b></div>
+        <b><span>${cnt(sum(list, 'kcal'))}<small>kcal plan</small></span></b></div>
       <div>${mac.map(x => `<div class="mrow" style="--c:${x.c}"><div class="row"><span>${x.name}</span><em><b>${x.got}</b> / ${x.plan} g</em></div>
         <div class="mbar"><i style="width:${x.plan ? Math.min(100, x.got / x.plan * 100) : 0}%"></i></div></div>`).join('')}</div>
     </div>
@@ -1144,11 +1321,11 @@ function lineChart(key, pts, line, smooth, tip, legend) {
   return `<div class="chartwrap" data-chart="${key}"><svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(key)} trend">
     <defs><linearGradient id="g-${key}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".32"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
     ${grid}
-    <path d="${area}" fill="url(#g-${key})"/>
-    ${smooth ? pts.map((p, i) => `<circle cx="${X(xs[i]).toFixed(1)}" cy="${Y(p.kg).toFixed(1)}" r="6" fill="var(--accent)" fill-opacity=".38"/>`).join('') : ''}
-    <path d="${curve}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    ${smooth ? '' : P.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="5.5" fill="var(--card)" stroke="var(--accent)" stroke-width="3"/>`).join('')}
-    <circle cx="${P[P.length - 1][0]}" cy="${P[P.length - 1][1]}" r="6.5" fill="var(--card)" stroke="var(--accent)" stroke-width="3.5"/>
+    <path class="carea" d="${area}" fill="url(#g-${key})"/>
+    ${smooth ? pts.map((p, i) => `<circle class="cdot" style="animation-delay:${(.35 + i * 1.1 / pts.length).toFixed(2)}s" cx="${X(xs[i]).toFixed(1)}" cy="${Y(p.kg).toFixed(1)}" r="6" fill="var(--accent)" fill-opacity=".38"/>`).join('') : ''}
+    <path class="cline" pathLength="1" d="${curve}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    ${smooth ? '' : P.map((q, i) => `<circle class="cdot" style="animation-delay:${(.15 + i * 1.1 / P.length).toFixed(2)}s" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="5.5" fill="var(--card)" stroke="var(--accent)" stroke-width="3"/>`).join('')}
+    <circle class="cdot" style="animation-delay:1.25s" cx="${P[P.length - 1][0]}" cy="${P[P.length - 1][1]}" r="6.5" fill="var(--card)" stroke="var(--accent)" stroke-width="3.5"/>
     <line class="cGuide" y1="${top - 6}" y2="${H - bot}" stroke="var(--muted)" stroke-dasharray="3 4" visibility="hidden"/>
     <circle class="cDot" r="7" fill="var(--accent)" stroke="var(--card)" stroke-width="3" visibility="hidden"/>
     <text x="${padL}" y="${H - 6}">${esc(dayMonth(pts[0].date))}</text>
@@ -1177,7 +1354,7 @@ function renderProgress() {
   const change = pts.length >= 2 ? +(avg[avg.length - 1] - avg[0]).toFixed(1) : null;
   return `<section class="hero">
       <div class="eyebrow">${esc(S.person)}'s progress</div>
-      <div class="big">${lastP ? lastP.kg : '—'}<small> kg</small></div>
+      <div class="big">${lastP ? cnt(lastP.kg, 1) : '—'}<small> kg</small></div>
       <div class="focus">${lastP ? 'Last weigh-in ' + esc(dayMonth(lastP.date)) + (pts.length > 1 ? ` · 7-day average ${lastAvg} kg` : '') : 'No weigh-ins yet'}</div>
       ${change !== null ? `<div class="badge">${change > 0 ? '▲ +' : change < 0 ? '▼ ' : ''}${change} kg (average) since ${esc(dayMonth(first.date))}</div>` : ''}
     </section>
@@ -1257,16 +1434,27 @@ function markDone(card, val) {
   it.done = val;
   delete S.ex[it.id];
   if (val) localStorage.setItem(sKey(it.id), setsOf(it));
-  render();
-  if (val) {
-    const nc = document.querySelector(`[data-id="${CSS.escape(it.id)}"] .check`);
-    if (nc) nc.classList.add('pop');
-    buzz(15);
-    const mine = S.data.workouts.filter(w => w.person === S.person);
-    if (mine.every(w => w.done)) { stopRest(); confetti(); toast('Workout complete. Great job!'); }
-    else if (restOf(it)) startRest(restOf(it));
-  }
   persist(card);
+  const after = () => {
+    render();
+    if (!val) return;
+    const mine = S.data.workouts.filter(w => w.person === S.person);
+    if (mine.every(w => w.done)) {
+      stopRest(); confetti(); setTimeout(workoutSummary, 900); checkStreak();
+    } else {
+      if (restOf(it)) startRest(restOf(it));
+      const nx = document.querySelector('.ex.next.open'); if (nx) nx.classList.add('glowin');
+    }
+  };
+  buzz(val ? 15 : 8);
+  if (val && !RM() && card.isConnected) {
+    // the tick draws itself, a colour wash sweeps the card, sparks fly; then it folds away
+    const chk = card.querySelector('.check');
+    chk.classList.add('on', 'pop'); chk.innerHTML = IC.check;
+    card.classList.add('wash');
+    burst(chk, { n: 12 });
+    setTimeout(after, 450);
+  } else after();
 }
 // Short-delay saves (the ±2.5 kg buttons). The row is captured now, so the save still goes out
 // right if the day changes or a fresh copy of the day arrives before it fires.
@@ -1283,11 +1471,18 @@ function persistSoon(card) {
     persistItem(it, kind, date);
   }, 700);
 }
-function setWeight(card, kg) {
-  const it = find(card);
+function setWeight(card, kg, dir) {
+  const it = find(card), wasBest = isBest(it);
   it.weight = kg === '' ? '' : String(Math.round(kg * 4) / 4);
   card.querySelector('[data-f=weight]').value = it.weight;
   persistSoon(card);
+  const best = isBest(it);
+  if (best !== wasBest || dir) {
+    render();
+    const inp = document.querySelector(`[data-id="${CSS.escape(it.id)}"] [data-f=weight]`);
+    if (inp && dir) inp.classList.add(dir > 0 ? 'rollup' : 'rolldn'); // the number rolls up or down
+  }
+  if (best && !wasBest) celebrateBest(it);
 }
 
 $('#main').addEventListener('click', async e => {
@@ -1327,10 +1522,12 @@ $('#main').addEventListener('click', async e => {
     if (nc === ns && !it.done) return markDone(card, true);   // last set: the exercise is done
     if (nc < ns && it.done) return markDone(card, false);
     render();
+    const sc = document.querySelector(`[data-id="${CSS.escape(it.id)}"] .scount`);
+    if (sc) sc.classList.add('flip');
     if (nc > cur) {
       buzz(12);
       const nd = document.querySelector(`[data-id="${CSS.escape(it.id)}"] [data-set="${nc - 1}"]`);
-      if (nd) nd.classList.add('pop');
+      if (nd) { nd.classList.add('pop'); burst(nd, { n: 9, dist: 30, size: 5 }); }
       if (restOf(it)) startRest(restOf(it));
     }
     return;
@@ -1339,12 +1536,24 @@ $('#main').addEventListener('click', async e => {
   if (chk) {
     const card = rowOf(chk), it = find(card), isW = card.dataset.kind === 'w', k = isW ? 'done' : 'eaten';
     if (isW) return markDone(card, !it.done);
+    const mine = () => S.data.meals.filter(m => m.person === S.person);
+    const protein = () => sum(mine().filter(m => m.eaten), 'protein');
+    const pT = targetProtein() || sum(mine(), 'protein'), pBefore = protein();
     it[k] = !it[k];
     render();
     if (it[k]) {
-      const nc = document.querySelector(`[data-id="${CSS.escape(it.id)}"] .check`);
-      if (nc) nc.classList.add('pop');
+      const row = document.querySelector(`[data-id="${CSS.escape(it.id)}"]`);
+      const nc = row && row.querySelector('.check');
+      if (nc) { nc.classList.add('pop'); burst(nc, { n: 10 }); }
+      const tl = row && row.closest('.tl');
+      if (tl) { tl.classList.add('fillnow'); burst(tl.querySelector('.dot'), { n: 8, dist: 22, size: 5 }); }
       buzz(15);
+      if (pT && pBefore < pT && protein() >= pT) { // protein target just reached
+        const pr = document.querySelector('.ring.prot');
+        if (pr) burst(pr.querySelector('.rv'), { n: 16, star: true, colors: ['#ffd23f', '#ffb703', '#ffffff'], dist: 60, ring: false });
+        setTimeout(() => banner('<b>💪 Protein target hit!</b>', 'gold'), 250);
+      }
+      checkStreak();
     }
     persist(card);
     return;
@@ -1356,7 +1565,7 @@ $('#main').addEventListener('click', async e => {
     let base = parseFloat(it.weight);
     if (isNaN(base)) base = parseFloat(it.targetKg);
     if (isNaN(base)) base = it.last ? parseFloat(it.last.weight) || 0 : 0;
-    setWeight(card, Math.max(0, base + parseFloat(step.dataset.step)));
+    setWeight(card, Math.max(0, base + parseFloat(step.dataset.step)), Math.sign(parseFloat(step.dataset.step)));
     buzz(8);
     return;
   }
@@ -1394,8 +1603,12 @@ $('#main').addEventListener('click', async e => {
 });
 $('#main').addEventListener('change', e => {
   const f = e.target.dataset.f; if (!f) return;
-  const card = rowOf(e.target); find(card)[f] = e.target.value.trim();
+  const card = rowOf(e.target), it = find(card), wasBest = f === 'weight' && isBest(it);
+  it[f] = e.target.value.trim();
   persist(card);
+  if (f === 'weight' && isBest(it) !== wasBest) { // typed a new best (or took it back)
+    setTimeout(() => { softRender(); if (isBest(it)) celebrateBest(it); }, 0);
+  }
 });
 
 /* ---------- rest timer ---------- */
@@ -1415,7 +1628,7 @@ function startRest(sec) {
     try { Notification.requestPermission(); } catch (e) {}
   }
   T.total = sec; T.end = Date.now() + sec * 1000; T.fired = false;
-  $('#timer').hidden = false; $('#timer').classList.remove('over'); $('#tLabel').textContent = 'Rest';
+  $('#timer').hidden = false; $('#timer').classList.remove('over', 'final', 'red'); $('#tLabel').textContent = 'Rest';
   document.body.classList.add('timing');
   clearInterval(T.iv); clearTimeout(T.iv); T.iv = setInterval(tickRest, 250); armRest(); tickRest();
 }
@@ -1426,11 +1639,14 @@ function tickRest() {
   const left = Math.max(0, Math.ceil((T.end - Date.now()) / 1000));
   $('#tLeft').textContent = mmss(left);
   $('#tRing').style.strokeDashoffset = (RING * (1 - left / T.total)).toFixed(1);
+  $('#timer').classList.toggle('final', left > 0 && left <= 3);
+  $('#timer').classList.toggle('red', left > 0 && left <= 1);
   if (left > 0 || T.fired) return;
   T.fired = true;
   clearInterval(T.iv); clearTimeout(T.to);
   $('#tLabel').textContent = 'Next set';
   $('#timer').classList.add('over');
+  burst($('#timer .tr'), { n: 16, dist: 60, size: 6 });
   buzz([200, 100, 200]); beep();
   if (document.hidden) restNote();
   T.iv = setTimeout(stopRest, 5000);
@@ -1475,8 +1691,8 @@ function confetti() {
   c.className = 'confetti'; c.width = W * dpr; c.height = H * dpr; document.body.appendChild(c);
   const x = c.getContext('2d'); x.scale(dpr, dpr);
   const acc = getComputedStyle(document.body).getPropertyValue('--accent').trim();
-  const cols = [acc, '#f5a524', '#8b7cf6', '#2fbf98', '#f0849f', '#ffd166'];
-  const ps = Array.from({ length: 150 }, () => ({
+  const cols = [acc, '#2fbf98', '#0e8f6f', '#f0849f', '#c2416f', '#ffd23f', '#7b5cff'];
+  const ps = Array.from({ length: 170 }, () => ({ heart: Math.random() < .3,
     x: W / 2 + (Math.random() - .5) * 60, y: H * .4, vx: (Math.random() - .5) * 16, vy: -Math.random() * 15 - 5,
     r: Math.random() * 6, vr: (Math.random() - .5) * .4, w: 6 + Math.random() * 6, h: 4 + Math.random() * 5,
     c: cols[Math.random() * cols.length | 0] }));
@@ -1487,20 +1703,173 @@ function confetti() {
     ps.forEach(p => {
       p.vy += .38; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
       x.save(); x.globalAlpha = fade; x.translate(p.x, p.y); x.rotate(p.r);
-      x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2))); x.restore();
+      x.fillStyle = p.c;
+      if (p.heart) { // little hearts among the confetti
+        const s = p.w * .75; x.scale(1, Math.abs(Math.cos(p.r)) * .4 + .6);
+        x.beginPath(); x.moveTo(0, s * .7);
+        x.bezierCurveTo(-s * 1.5, -s * .3, -s * .6, -s * 1.5, 0, -s * .5);
+        x.bezierCurveTo(s * .6, -s * 1.5, s * 1.5, -s * .3, 0, s * .7); x.fill();
+      } else x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2)));
+      x.restore();
     });
     if (t - t0 < 3200) requestAnimationFrame(frame); else c.remove();
   })(t0);
 }
 
+/* ---------- eye candy ---------- */
+// All of it is skipped when the phone is set to reduce motion.
+const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmtN = (n, dec) => dec ? (+n).toFixed(dec) : Math.round(n).toLocaleString();
+// a number that counts up when its card first appears
+const cnt = (n, dec = 0) => `<span data-n="${+n || 0}" data-dec="${dec}">${fmtN(+n || 0, dec)}</span>`;
+function countUp(el) {
+  const n = +el.dataset.n, dec = +el.dataset.dec || 0, from = dec ? n * 0.95 : 0, t0 = performance.now(), dur = 950;
+  if (!n) return;
+  (function f(t) {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmtN(from + (n - from) * e, dec);
+    if (k < 1) requestAnimationFrame(f);
+  })(t0);
+}
+// after a day / tab / person opens: cards arrive one by one, rings sweep from empty, numbers count up
+function fxOpen(m) {
+  [...m.children].forEach((el, i) => el.style.setProperty('--d', Math.min(i, 12) * 0.05 + 's'));
+  if (RM()) return;
+  m.querySelectorAll('.ring .val, .whring .val').forEach(c => {
+    const to = c.getAttribute('stroke-dashoffset');
+    c.style.transition = 'none'; c.style.strokeDashoffset = c.getAttribute('stroke-dasharray');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      c.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1) .2s'; c.style.strokeDashoffset = to;
+    }));
+  });
+  m.querySelectorAll('[data-n]').forEach(countUp);
+}
+// throw sparks / stars / embers (and a ring) out of an element
+function burst(el, o = {}) {
+  if (RM() || !el || !el.getBoundingClientRect) return;
+  const r = el.getBoundingClientRect(), b = document.createElement('div');
+  b.className = 'burst'; b.style.left = r.left + r.width / 2 + 'px'; b.style.top = r.top + r.height / 2 + 'px';
+  const acc = getComputedStyle(document.body).getPropertyValue('--accent').trim();
+  const cols = o.colors || [acc, '#ffd23f', '#ff6fa3', '#2fd6b0'], n = o.n || 10, cls = o.cls || (o.star ? 'bstar' : 'bspark');
+  let h = o.ring === false ? '' : `<i class="bring" style="--c:${cols[0]};width:${r.width}px;height:${r.height}px"></i>`;
+  for (let i = 0; i < n; i++) {
+    const a = o.up ? -Math.PI / 2 + (Math.random() - .5) * 1.8 : (i / n) * 2 * Math.PI + Math.random() * .6;
+    const d = (o.dist || 34) * (.65 + Math.random() * .7);
+    h += `<i class="${cls}" style="--c:${cols[i % cols.length]};--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d).toFixed(1)}px;` +
+      `--s:${((o.size || 6) * (.7 + Math.random() * .6)).toFixed(1)}px;animation-delay:${(Math.random() * (o.spread || .08)).toFixed(2)}s"></i>`;
+  }
+  b.innerHTML = h; document.body.appendChild(b);
+  setTimeout(() => b.remove(), o.life || 1000);
+}
+// a pill banner that springs in at the top and leaves by itself
+function banner(html, kind) {
+  document.querySelectorAll('.banner').forEach(x => x.remove());
+  const b = document.createElement('div');
+  b.className = 'banner ' + (kind || ''); b.innerHTML = html; document.body.appendChild(b);
+  setTimeout(() => b.classList.add('out'), 2800); setTimeout(() => b.remove(), 3300);
+  return b;
+}
+
+// New best: today's weight beats every earlier weight logged for this exercise
+function prevBest(w) {
+  const h = ((S.data.history || {})[w.person] || []).find(x => x.id === (w.exId || w.exercise));
+  const ks = h ? h.pts.filter(p => p.date < S.data.date).map(p => p.kg) : [];
+  if (w.last) ks.push(parseFloat(w.last.weight) || 0);
+  return ks.length ? Math.max(...ks) : 0;
+}
+const isBest = w => { const kg = parseFloat(w.weight), pb = prevBest(w); return pb > 0 && kg > pb; };
+function celebrateBest(it) {
+  const key = it.id + ':' + it.weight;
+  if (S.bestShown.has(key)) return;
+  S.bestShown.add(key);
+  const tag = document.querySelector(`[data-id="${CSS.escape(it.id)}"] .tag.best`);
+  if (!tag) return;
+  tag.classList.add('stamp');
+  setTimeout(() => burst(tag, { n: 14, star: true, colors: ['#ffd23f', '#ffb703', '#fff1a8', '#ff9f1c'], dist: 52, size: 5, ring: false }), 250);
+  buzz([30, 40, 30, 40, 90]);
+}
+
+// Workout finished: summary sheet with counting numbers
+function workoutSummary() {
+  const mine = S.data.workouts.filter(w => w.person === S.person && w.done);
+  let vol = 0, sets = 0; const bests = [];
+  mine.forEach(w => {
+    const kg = parseFloat(w.weight) || 0, ns = setsOf(w) || 1;
+    const reps = isTimed(w) ? 0 : +((String(w.reps || '').match(/\d+/) || String(w.sets || '').match(/[x×]\s*(\d+)/i) || [])[w.reps ? 0 : 1] || 0);
+    sets += ns; vol += kg * ns * reps;
+    if (isBest(w)) bests.push(w.exercise);
+  });
+  const session = (S.data.day && S.data.day.Session) || (mine[0] && mine[0].session) || 'Workout';
+  const cell = (n, l) => `<div><b>${cnt(n)}</b><small>${l}</small></div>`;
+  const el = document.createElement('div');
+  el.id = 'sheet';
+  el.innerHTML = `<div class="sheetbg" data-close></div><div class="sheetcard" role="dialog" aria-label="Workout complete">
+    <div class="trophy">🏆</div><h2>Workout complete!</h2><p class="meta" style="margin:0">${esc(session)} · ${esc(dayMonth(S.data.date))} · ${esc(S.person)}</p>
+    <div class="sumgrid">${vol ? cell(Math.round(vol), 'kg lifted (approx.)') : ''}${cell(mine.length, 'exercises')}${cell(sets, 'sets')}${cell(bests.length, bests.length === 1 ? 'new best' : 'new bests')}</div>
+    ${bests.length ? `<p class="bestlist">★ ${bests.map(esc).join(' · ')}</p>` : ''}
+    <button class="btn" data-close>Nice!</button></div>`;
+  document.querySelectorAll('#sheet').forEach(x => x.remove());
+  document.body.appendChild(el);
+  el.querySelectorAll('[data-n]').forEach(n => RM() ? 0 : setTimeout(() => countUp(n), 350));
+  el.addEventListener('click', e => {
+    if (!e.target.closest('[data-close]')) return;
+    el.classList.add('out'); setTimeout(() => el.remove(), 320);
+  });
+}
+
+// Streak milestones (3, 7, 14 ... days): fire banner with embers, once per milestone
+const MILESTONES = [3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 365];
+function checkStreak() {
+  if (!S.data || S.data.date !== S.data.today) return;
+  const n = streakNow(), k = 'kk-streak-cele:' + S.person;
+  if (!MILESTONES.includes(n) || localStorage.getItem(k) === S.data.today + ':' + n) return;
+  localStorage.setItem(k, S.data.today + ':' + n);
+  setTimeout(() => {
+    const b = banner(`<span class="bflame">🔥</span><span><b>${n}-day streak!</b><small>Keep it going, ${esc(S.person)}</small></span>`, 'fire');
+    burst(b, { n: 22, up: true, dist: 110, colors: ['#ff922b', '#ffd43b', '#ff6b6b', '#fff3bf'], cls: 'bember', ring: false, life: 1700, spread: .5, size: 7 });
+    buzz([20, 60, 20, 60, 120]);
+  }, 1400);
+}
+
+// Person switch: a wave of the new colour washes out from the tap
+function colourWave(x, y) {
+  if (RM()) return;
+  const w = document.createElement('div'), R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const cs = getComputedStyle(document.body);
+  w.className = 'wave';
+  w.style.background = `radial-gradient(circle at ${x}px ${y}px, ${cs.getPropertyValue('--g2')}, ${cs.getPropertyValue('--g1')})`;
+  document.body.appendChild(w);
+  const a = w.animate([{ clipPath: `circle(0px at ${x}px ${y}px)`, opacity: .55 }, { clipPath: `circle(${R}px at ${x}px ${y}px)`, opacity: 0 }],
+    { duration: 750, easing: 'cubic-bezier(.3,.7,.4,1)' });
+  a.onfinish = () => w.remove();
+  const seg = $('#people'); seg.classList.remove('bounce'); void seg.offsetWidth; seg.classList.add('bounce');
+}
+
+// Tab bar: one pill slides to the chosen tab
+let pillPlaced = false;
+function placeTabPill() {
+  const on = $('#tabs button.on .ic'), pill = $('#tpill');
+  if (!on || !pill) return;
+  const nr = $('#tabs').getBoundingClientRect(), r = on.getBoundingClientRect();
+  if (!pillPlaced) pill.style.transition = 'none';
+  pill.style.transform = `translateX(${(r.left - nr.left).toFixed(1)}px)`;
+  pill.style.top = (r.top - nr.top) + 'px'; pill.style.width = r.width + 'px'; pill.style.height = r.height + 'px';
+  if (!pillPlaced) { void pill.offsetWidth; pill.style.transition = ''; pillPlaced = true; }
+}
+addEventListener('resize', () => { pillPlaced = false; placeTabPill(); });
+
 /* ---------- navigation ---------- */
 $('#people').addEventListener('click', e => {
-  const b = e.target.closest('[data-p]'); if (!b) return;
+  const b = e.target.closest('[data-p]'); if (!b || b.dataset.p === S.person) return;
   S.person = b.dataset.p; localStorage.setItem('kk-person', S.person); render(true);
+  colourWave(e.clientX || innerWidth / 2, e.clientY || 100); buzz(10);
 });
 $('#tabs').addEventListener('click', e => {
-  const b = e.target.closest('[data-t]'); if (!b) return;
+  const b = e.target.closest('[data-t]'); if (!b || b.dataset.t === S.tab) return;
+  const order = ['workout', 'meals', 'progress'];
+  S.enter = order.indexOf(b.dataset.t) > order.indexOf(S.tab) ? 'from-right' : 'from-left'; // slide in from that side
   S.tab = b.dataset.t; localStorage.setItem('kk-tab', S.tab); render(true); scrollTo(0, 0);
+  const ic = b.querySelector('.ic'); ic.classList.remove('wiggle'); void ic.offsetWidth; ic.classList.add('wiggle');
 });
 $('#prev').onclick = () => S.data && load(shift(S.data.date, -1));
 $('#next').onclick = () => S.data && load(shift(S.data.date, 1));
@@ -1538,6 +1907,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:')
 applyPerson();
 syncThemeColor();
 document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
+placeTabPill();
 load();
 </script>
 </body>
