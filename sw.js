@@ -1,4 +1,4 @@
-const C = 'kk-shell-' + 1796288484337;
+const C = 'kk-shell-' + 1796290171135;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks =>
