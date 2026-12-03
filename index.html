@@ -1509,18 +1509,6 @@ document.addEventListener('click', e => {
   if (!S.data && e.target.closest('#people, #tabs')) e.stopImmediatePropagation();
 }, true);
 
-// Swipe left/right on the page to change day
-let sw = null;
-$('#main').addEventListener('touchstart', e => {
-  sw = e.target.closest('input, button, svg, .chartwrap, .exchips') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
-}, { passive: true });
-$('#main').addEventListener('touchend', e => {
-  if (!sw || !S.data) return;
-  const dx = e.changedTouches[0].clientX - sw.x, dy = e.changedTouches[0].clientY - sw.y;
-  sw = null;
-  if (Math.abs(dx) > 70 && Math.abs(dy) < 50) load(shift(S.data.date, dx < 0 ? 1 : -1));
-}, { passive: true });
-
 // Status bar colour follows the page background (light/dark)
 const syncThemeColor = () => document.querySelector('meta[name=theme-color]')
   .setAttribute('content', getComputedStyle(document.body).backgroundColor);
