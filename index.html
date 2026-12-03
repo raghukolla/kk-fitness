@@ -170,7 +170,7 @@
            transition: transform .25s, opacity .25s; z-index: 9; pointer-events: none; }
   #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
   #toast.err { background: var(--warn); color: #fff; }
-  .chart text { fill: var(--muted); font-size: 18px; font-family: inherit; font-weight: 600; }
+  .chart text { fill: var(--muted); font-size: 22px; font-family: inherit; font-weight: 600; }
   .wlist div { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .wlist div:last-child { border-bottom: 0; }
   .wlist span { color: var(--muted); }
@@ -248,6 +248,74 @@
                      100% { box-shadow: 0 0 0 10px transparent; } }
   .upnext { margin-left: auto; background: var(--accent); color: #fff; border-radius: 999px; padding: 2px 8px;
             font-size: 10.5px; letter-spacing: .06em; }
+  /* week strip + streak */
+  .streak { display: inline-flex; align-items: center; gap: 4px; color: #e8590c !important; font-weight: 800 !important; }
+  .streak svg.i { width: 16px; height: 16px; fill: #ff922b; stroke: #e8590c; stroke-width: 1.6; }
+  .streak.zero { color: var(--muted) !important; }
+  .streak.zero svg.i { fill: none; stroke: currentColor; }
+  .week { padding: 12px 10px 10px; }
+  .wdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .wd { border: 0; background: transparent; padding: 6px 0 4px; border-radius: 14px; display: flex;
+        flex-direction: column; align-items: center; gap: 6px; transition: background .2s; }
+  .wd.sel { background: var(--accent-soft); }
+  .wd small { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .wd.today small { color: var(--accent); }
+  .wdot { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 12px;
+          font-weight: 800; color: var(--muted); border: 2px dashed var(--line); }
+  .wdot svg.i { width: 15px; height: 15px; stroke-width: 2.4; }
+  .wdot.gym { border: 2px solid var(--accent); color: var(--accent); }
+  .wdot.part { border: 0; color: var(--accent);
+               background: conic-gradient(var(--accent) calc(var(--f) * 1turn), var(--line) 0) border-box; position: relative; }
+  .wdot.part::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--card); }
+  .wdot.part > * { position: relative; }
+  .wdot.done { border: 0; color: #fff; background: linear-gradient(135deg, var(--g1), var(--g2)); }
+  .wdot.rest { border: 2px solid var(--line); border-style: solid; }
+  .wmeal { display: block; width: 22px; height: 4px; border-radius: 999px; background: var(--field); overflow: hidden; }
+  .wmeal i { display: block; height: 100%; background: #f5a524; border-radius: 999px; }
+  .wfoot { display: flex; justify-content: center; gap: 16px; margin-top: 8px; padding-top: 9px;
+           border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .wfoot b { color: var(--ink); }
+
+  /* weight chart */
+  .chartwrap { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .tip { position: absolute; top: 0; transform: translateX(-50%); background: var(--ink); color: var(--bg);
+         border-radius: 10px; padding: 5px 9px; font-size: 12px; font-weight: 600; white-space: nowrap;
+         pointer-events: none; line-height: 1.3; text-align: center; box-shadow: var(--shadow); }
+  .tip b { font-size: 14px; }
+  .tip[hidden] { display: none; }
+  .clegend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 6px; }
+  .clegend span { display: inline-flex; align-items: center; gap: 6px; }
+  .clegend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); opacity: .45; }
+  .clegend i.ln { width: 16px; height: 3px; border-radius: 2px; opacity: 1; }
+  .wlist em { font-style: normal; font-size: 12px; font-weight: 700; margin-left: 8px; }
+  .wlist em.dn { color: #12b886; } .wlist em.up { color: #f08c00; }
+
+  /* skeleton */
+  .sk { background: linear-gradient(90deg, var(--field) 30%, var(--line) 50%, var(--field) 70%);
+        background-size: 300% 100%; animation: shimmer 1.3s linear infinite; border-radius: 12px; }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+  .skhero { height: 236px; border-radius: 26px; margin: 6px 0 22px; opacity: .8;
+            background: linear-gradient(135deg, var(--g1), var(--g2)); position: relative; overflow: hidden; }
+  .skhero::after { content: ""; position: absolute; inset: 0; animation: shimmer 1.3s linear infinite;
+                   background: linear-gradient(90deg, transparent 30%, rgba(255,255,255,.18) 50%, transparent 70%);
+                   background-size: 300% 100%; }
+
+  /* PIN keypad */
+  .pinboxes { display: flex; justify-content: center; gap: 10px; margin: 6px 0 22px; }
+  .pinboxes i { width: 40px; height: 48px; border-radius: 12px; background: var(--field); display: grid; place-items: center;
+                border: 2px solid transparent; transition: border-color .15s, background .15s; }
+  .pinboxes i.f { border-color: var(--accent); background: var(--accent-soft); }
+  .pinboxes i.f::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+  .pinboxes i.cur { border-color: var(--line); }
+  @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  .pinboxes.bad { animation: shake .4s; }
+  .pinboxes.bad i { border-color: var(--warn); }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 280px; margin: 0 auto; }
+  .keypad button { height: 58px; border: 0; border-radius: 18px; background: var(--field); font-size: 22px; font-weight: 700;
+                   transition: transform .1s, background .15s; }
+  .keypad button:active { transform: scale(.93); background: var(--accent-soft); }
+  .keypad button.ghost { background: transparent; }
+  .keypad svg.i { width: 24px; height: 24px; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   main.anim > * { animation: rise .35s both; }
   main.anim > *:nth-child(2) { animation-delay: .03s; } main.anim > *:nth-child(3) { animation-delay: .06s; }
@@ -313,8 +381,19 @@ if (LOCAL) {
       { id: 'M4', person: 'Kaju', order: 4, meal: 'Dinner', dish: 'Phulka, paneer bhurji, sauteed vegetables', portion: '4 phulkas, 125 g paneer', kcal: 870, protein: 35, carbs: 85, fat: 43, time: '8:30 PM', eaten: false, notes: '' }],
     weights: [{ date: '2026-11-25', person: 'Kaju', kg: 82.6 }, { date: '2026-11-29', person: 'Kaju', kg: 82.3 },
       { date: '2026-12-02', person: 'Kaju', kg: 82 }, { date: '2026-12-02', person: 'Kukkapilla', kg: 72.5 }],
-    user: 'preview'
+    user: 'preview',
+    week: {
+      Kaju: [['2026-11-30', 5, 5, 4, 4], ['2026-12-01', 0, 0, 4, 4], ['2026-12-02', 5, 5, 4, 3], ['2026-12-03', 5, 0, 4, 1],
+        ['2026-12-04', 0, 0, 0, 0], ['2026-12-05', 0, 0, 0, 0], ['2026-12-06', 0, 0, 0, 0]],
+      Kukkapilla: [['2026-11-30', 5, 3, 4, 2], ['2026-12-01', 0, 0, 4, 4], ['2026-12-02', 5, 5, 4, 4], ['2026-12-03', 1, 1, 0, 0],
+        ['2026-12-04', 0, 0, 0, 0], ['2026-12-05', 0, 0, 0, 0], ['2026-12-06', 0, 0, 0, 0]]
+    },
+    streak: { Kaju: { prev: 2, today: false }, Kukkapilla: { prev: 2, today: false } }
   };
+  for (const p in mock.week) mock.week[p] = mock.week[p].map(([date, w, wd, m, me]) => ({ date, w, wd, m, me }));
+  [['2026-11-18', 83.4], ['2026-11-20', 83.1], ['2026-11-22', 83.2], ['2026-11-23', 82.8], ['2026-11-27', 82.5], ['2026-11-30', 82.4]]
+    .forEach(([date, kg]) => mock.weights.push({ date, person: 'Kaju', kg }));
+  mock.weights.sort((a, b) => a.date < b.date ? -1 : 1);
   Object.assign(MOCK, {
     checkPin: () => true,
     getDay: d => Object.assign({}, mock, { date: d || mock.date, day: d && d !== mock.date ? null : mock.day,
@@ -373,20 +452,50 @@ async function call(fn, ...args) {
   }
 }
 
+let pinBuf = '';
 function showPin(msg) {
+  pinBuf = '';
+  const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, 'del'];
+  $('#main').classList.remove('anim');
   $('#main').innerHTML = `<div class="card pin">
     <div class="lock">${IC.lock}</div>
     <h2>Enter PIN</h2>
     <p class="meta" style="margin:0 0 16px">${esc(msg || 'You only need to do this once on this phone.')}</p>
-    <form id="pinForm" class="inputs" style="grid-template-columns:1fr auto">
-      <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••" required>
-      <button class="btn">Open</button></form></div>`;
-  $('#pin').focus();
-  $('#pinForm').onsubmit = e => {
-    e.preventDefault();
-    localStorage.setItem('kk-pin', $('#pin').value.trim());
-    load(S.data ? S.data.date : undefined);
-  };
+    <div class="pinboxes ${msg ? 'bad' : ''}" id="pinBoxes">${'<i></i>'.repeat(6)}</div>
+    <div class="keypad">${keys.map(k => k === '' ? '<span></span>'
+      : k === 'del' ? `<button class="ghost" data-k="del" aria-label="Delete">${svg('M21 5H9l-6 7 6 7h12zM17.5 9.5l-5 5M12.5 9.5l5 5')}</button>`
+      : `<button data-k="${k}">${k}</button>`).join('')}</div></div>`;
+  drawPin();
+}
+function drawPin() {
+  document.querySelectorAll('#pinBoxes i').forEach((b, i) => {
+    b.className = i < pinBuf.length ? 'f' : i === pinBuf.length ? 'cur' : '';
+  });
+}
+function pinKey(k) {
+  if (!$('#pinBoxes')) return;
+  $('#pinBoxes').classList.remove('bad');
+  if (k === 'del') pinBuf = pinBuf.slice(0, -1);
+  else if (pinBuf.length < 6) pinBuf += k;
+  drawPin(); buzz(8);
+  if (pinBuf.length === 6) {
+    localStorage.setItem('kk-pin', pinBuf);
+    setTimeout(() => load(S.data ? S.data.date : undefined), 150);
+  }
+}
+document.addEventListener('keydown', e => {
+  if (!$('#pinBoxes')) return;
+  if (/^\d$/.test(e.key)) pinKey(e.key);
+  else if (e.key === 'Backspace') pinKey('del');
+});
+
+function skeleton() {
+  const line = (w, h = 14) => `<div class="sk" style="width:${w};height:${h}px;margin:8px 0"></div>`;
+  const card = () => `<div class="card item"><div class="sk" style="width:40px;height:40px;border-radius:50%"></div>
+    <div>${line('60%', 18)}${line('40%')}${line('100%', 38)}</div></div>`;
+  $('#main').classList.remove('anim');
+  $('#main').innerHTML = (S.tab === 'weight' ? '<div class="skhero" style="height:150px"></div>' : '<div class="skhero"></div>') +
+    card() + card() + card();
 }
 
 let toastT;
@@ -412,12 +521,19 @@ function dayMonth(date) {
 
 async function load(date) {
   if (!localStorage.getItem('kk-pin')) return showPin();
-  $('#main').classList.add('loading');
+  if (!S.data || (date && date !== S.data.date) || $('#pinBoxes')) {
+    skeleton();
+    if (date) $('#dateLabel').innerHTML = `<b>${esc(weekday(date))}</b><small>${esc(dayMonth(date))}</small>`;
+  } else $('#main').classList.add('loading');
   try {
     S.data = await call('getDay', date);
     render(true);
   } catch (e) {
-    if (!/PIN needed/.test(e.message)) toast('Could not load: ' + (e.message || e), true);
+    if (!/PIN needed/.test(e.message)) {
+      toast('Could not load: ' + (e.message || e), true);
+      if (S.data) render(); // put the last day back instead of leaving the skeleton up
+      else $('#main').innerHTML = '<div class="card empty"><b>Could not load</b>Check your connection, then <a href="" style="color:var(--accent);font-weight:700">try again</a>.</div>';
+    }
   }
   $('#main').classList.remove('loading');
 }
@@ -437,8 +553,8 @@ function render(animate) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
 
   let html;
-  if (S.tab === 'workout') html = renderHero() + renderWorkout();
-  else if (S.tab === 'meals') html = renderHero() + renderMeals();
+  if (S.tab === 'workout') html = renderHero() + renderWeek() + renderWorkout();
+  else if (S.tab === 'meals') html = renderHero() + renderWeek() + renderMeals();
   else html = renderWeight();
   const m = $('#main');
   // remember where each card was so a re-ordered card can slide to its new place
@@ -492,6 +608,45 @@ function renderHero() {
     ${ms.length || ws.length ? `<div class="rings">${rings}</div>` : ''}
     ${day ? `<div class="chips">${chip('Food', day[p + ' food'])}${chip('Target', day[p + ' target'])}${chip('Next gym day', day['Next gym day'])}</div>` : ''}
   </section>`;
+}
+
+/* ---------- week strip + streak ---------- */
+const GYM_DAYS = 4;
+// counts for the day on screen, from what's ticked right now (the server's copy may be a tick behind)
+function liveStats() {
+  const ws = S.data.workouts.filter(w => w.person === S.person), ms = S.data.meals.filter(m => m.person === S.person);
+  return { date: S.data.date, w: ws.length, wd: ws.filter(w => w.done).length, m: ms.length, me: ms.filter(m => m.eaten).length };
+}
+// a day is "kept" when it had a plan, every exercise is done and 3/4 of meals are eaten (same rule as Code.gs)
+const kept = s => !!s && s.m > 0 && s.wd >= s.w && s.me >= Math.ceil(s.m * 0.75);
+function streakNow() {
+  const s = S.data.streak && S.data.streak[S.person];
+  if (!s) return 0;
+  const todayKept = S.data.date === S.data.today ? kept(liveStats()) : s.today;
+  return s.prev + (todayKept ? 1 : 0);
+}
+function renderWeek() {
+  const wk = S.data.week && S.data.week[S.person];
+  if (!wk || !wk.length) return '';
+  const days = wk.map(d => d.date === S.data.date ? liveStats() : d);
+  const gym = days.filter(d => d.w > 0 && d.wd >= d.w).length;
+  const mPlan = days.reduce((a, d) => a + d.m, 0), mAte = days.reduce((a, d) => a + d.me, 0);
+  const n = streakNow();
+  const flame = svg('M12 22c4 0 7-2.8 7-7 0-4.2-3.2-6.6-4.2-10.5C12.6 6 11.8 8.4 12 10.5 10.8 9.7 10 8.3 9.8 6.6 7 8.8 5 11.6 5 15c0 4.2 3 7 7 7z');
+  return `<div class="sec"><h3>This week</h3><span class="streak ${n ? '' : 'zero'}">${flame}${n ? `${n}-day streak` : 'Start a streak today'}</span></div>
+    <div class="card week"><div class="wdays">${days.map(d => {
+      const dt = new Date(d.date + 'T12:00:00');
+      const letter = dt.toLocaleDateString(undefined, { weekday: 'narrow' });
+      let cls = '', inner = '', style = '';
+      if (d.w > 0 && d.wd >= d.w) { cls = 'done'; inner = IC.check; }
+      else if (d.wd > 0) { cls = 'part'; style = `--f:${(d.wd / d.w).toFixed(2)}`; inner = `<span>${d.wd}</span>`; }
+      else if (d.w > 0) { cls = 'gym'; inner = svg('M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11'); }
+      else if (d.m > 0) { cls = 'rest'; inner = '<span>R</span>'; }
+      return `<button class="wd ${d.date === S.data.date ? 'sel' : ''} ${d.date === S.data.today ? 'today' : ''}" data-go="${esc(d.date)}"
+          aria-label="${esc(pretty(d.date))}"><small>${esc(letter)}</small><span class="wdot ${cls}" style="${style}">${inner}</span>
+          <i class="wmeal"><i style="width:${d.m ? Math.round(d.me / d.m * 100) : 0}%"></i></i></button>`;
+    }).join('')}</div>
+    <div class="wfoot"><span><b>${gym}</b> / ${GYM_DAYS} gym days</span><span><b>${mAte}</b> / ${mPlan} meals</span></div></div>`;
 }
 
 /* ---------- tabs ---------- */
@@ -573,34 +728,55 @@ function renderMeals() {
 function renderWeight() {
   const pts = S.data.weights.filter(w => w.person === S.person);
   const todays = pts.find(w => w.date === S.data.date);
+  const t = d => new Date(d + 'T12:00:00').getTime(), DAY = 864e5;
+  // 7-day average: mean of the weigh-ins in the 7 days ending on each weigh-in
+  const avg = pts.map((p, i) => {
+    const win = pts.filter((q, j) => j <= i && t(p.date) - t(q.date) < 7 * DAY);
+    return Math.round(win.reduce((a, q) => a + q.kg, 0) / win.length * 10) / 10;
+  });
   let chart = '<div class="empty" style="padding:20px">Log a few weigh-ins to see the trend.</div>';
+  S.chart = null;
   if (pts.length >= 2) {
-    const W = 600, H = 230, pad = 40, top = 16, bot = 34;
-    const xs = pts.map(p => new Date(p.date).getTime()), ys = pts.map(p => p.kg);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs) || x0 + 1;
-    const y0 = Math.floor(Math.min(...ys) - 0.5), y1 = Math.ceil(Math.max(...ys) + 0.5);
-    const X = t => pad + (t - x0) / ((x1 - x0) || 1) * (W - pad - 12);
-    const Y = v => top + (1 - (v - y0) / (y1 - y0)) * (H - top - bot);
-    const line = pts.map((p, i) => (i ? 'L' : 'M') + X(xs[i]).toFixed(1) + ',' + Y(p.kg).toFixed(1)).join(' ');
-    const area = line + ` L${X(xs[xs.length - 1]).toFixed(1)},${H - bot} L${X(xs[0]).toFixed(1)},${H - bot} Z`;
-    chart = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Body weight trend">
-      <defs><linearGradient id="wg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
-      <line x1="${pad}" x2="${W - 12}" y1="${Y(y1)}" y2="${Y(y1)}" stroke="var(--line)" stroke-dasharray="4 6"/>
-      <line x1="${pad}" x2="${W - 12}" y1="${Y(y0)}" y2="${Y(y0)}" stroke="var(--line)"/>
-      <text x="0" y="${Y(y1) + 6}">${y1}</text><text x="0" y="${Y(y0) + 6}">${y0}</text>
+    const W = 600, H = 240, padL = 44, padR = 14, top = 46, bot = 34;
+    const xs = pts.map(p => t(p.date)), all = pts.map(p => p.kg).concat(avg);
+    const x0 = xs[0], x1 = xs[xs.length - 1];
+    const y0 = Math.floor(Math.min(...all) - 0.3), y1 = Math.ceil(Math.max(...all) + 0.3);
+    const X = v => padL + (v - x0) / ((x1 - x0) || 1) * (W - padL - padR);
+    const Y = v => top + (1 - (v - y0) / ((y1 - y0) || 1)) * (H - top - bot);
+    const P = avg.map((v, i) => [X(xs[i]), Y(v)]);
+    // smooth curve through the averages (Catmull-Rom -> cubic Bezier)
+    let curve = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+    for (let i = 0; i < P.length - 1; i++) {
+      const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      curve += ` C${c1.map(n => n.toFixed(1))} ${c2.map(n => n.toFixed(1))} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    const area = curve + ` L${P[P.length - 1][0].toFixed(1)},${H - bot} L${P[0][0].toFixed(1)},${H - bot} Z`;
+    const grid = [y0, (y0 + y1) / 2, y1].map(v => `<line x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v === y0 ? '' : 'stroke-dasharray="4 6"'}/>
+      <text x="0" y="${Y(v) + 6}">${+v.toFixed(1)}</text>`).join('');
+    S.chart = { pts, avg, xs: xs.map(X), W, ys: pts.map(p => Y(p.kg)) };
+    chart = `<div class="chartwrap" id="chart"><svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Body weight trend">
+      <defs><linearGradient id="wg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".32"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+      ${grid}
       <path d="${area}" fill="url(#wg)"/>
-      <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-      ${pts.map((p, i) => `<circle cx="${X(xs[i])}" cy="${Y(p.kg)}" r="5" fill="var(--card)" stroke="var(--accent)" stroke-width="3"/>`).join('')}
-      <text x="${pad}" y="${H - 6}">${esc(dayMonth(pts[0].date))}</text>
-      <text x="${W - 12}" y="${H - 6}" text-anchor="end">${esc(dayMonth(pts[pts.length - 1].date))}</text></svg>`;
+      ${pts.map((p, i) => `<circle cx="${X(xs[i]).toFixed(1)}" cy="${Y(p.kg).toFixed(1)}" r="6" fill="var(--accent)" fill-opacity=".38"/>`).join('')}
+      <path d="${curve}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="${P[P.length - 1][0]}" cy="${P[P.length - 1][1]}" r="6.5" fill="var(--card)" stroke="var(--accent)" stroke-width="3.5"/>
+      <line id="cGuide" y1="${top - 6}" y2="${H - bot}" stroke="var(--muted)" stroke-dasharray="3 4" visibility="hidden"/>
+      <circle id="cDot" r="7" fill="var(--accent)" stroke="var(--card)" stroke-width="3" visibility="hidden"/>
+      <text x="${padL}" y="${H - 6}">${esc(dayMonth(pts[0].date))}</text>
+      <text x="${W - padR}" y="${H - 6}" text-anchor="end">${esc(dayMonth(pts[pts.length - 1].date))}</text></svg>
+      <div class="tip" id="cTip" hidden></div></div>
+      <div class="clegend"><span><i></i>Weigh-in</span><span><i class="ln"></i>7-day average</span><span style="margin-left:auto">Tap the chart</span></div>`;
   }
-  const first = pts[0], lastP = pts[pts.length - 1];
-  const change = pts.length >= 2 ? +(lastP.kg - first.kg).toFixed(1) : null;
+  const first = pts[0], lastP = pts[pts.length - 1], lastAvg = avg[avg.length - 1];
+  const change = pts.length >= 2 ? +(avg[avg.length - 1] - avg[0]).toFixed(1) : null;
   return `<section class="hero">
       <div class="eyebrow">${esc(S.person)}'s body weight</div>
       <div class="big">${lastP ? lastP.kg : '—'}<small> kg</small></div>
-      <div class="focus">${lastP ? 'Last weigh-in ' + esc(dayMonth(lastP.date)) : 'No weigh-ins yet'}</div>
-      ${change !== null ? `<div class="badge">${change > 0 ? '▲ +' : change < 0 ? '▼ ' : ''}${change} kg since ${esc(dayMonth(first.date))}</div>` : ''}
+      <div class="focus">${lastP ? 'Last weigh-in ' + esc(dayMonth(lastP.date)) + (pts.length > 1 ? ` · 7-day average ${lastAvg} kg` : '') : 'No weigh-ins yet'}</div>
+      ${change !== null ? `<div class="badge">${change > 0 ? '▲ +' : change < 0 ? '▼ ' : ''}${change} kg (average) since ${esc(dayMonth(first.date))}</div>` : ''}
     </section>
     <div class="sec"><h3>Weigh-in</h3><span>${esc(pretty(S.data.date))}</span></div>
     <div class="card">
@@ -608,10 +784,32 @@ function renderWeight() {
         <div class="unit"><input id="kg" type="number" inputmode="decimal" step="0.1" placeholder="Weight" value="${todays ? todays.kg : ''}"></div>
         <button class="btn" id="saveKg">Save</button></div>
       <p class="meta" style="margin:10px 0 0">Weigh in the morning, after the toilet, before food.</p></div>
-    <div class="sec"><h3>Trend</h3><span>${pts.length} weigh-ins</span></div>
+    <div class="sec"><h3>Trend</h3><span>${pts.length} weigh-in${pts.length === 1 ? "" : "s"}</span></div>
     <div class="card">${chart}</div>
-    ${pts.length ? `<div class="sec"><h3>History</h3></div><div class="card wlist">${pts.slice().reverse().slice(0, 14).map(w => `<div><span>${esc(pretty(w.date))}</span><b>${w.kg} kg</b></div>`).join('')}</div>` : ''}`;
+    ${pts.length ? `<div class="sec"><h3>History</h3></div><div class="card wlist">${pts.map((w, i) => {
+      const d = i ? +(w.kg - pts[i - 1].kg).toFixed(1) : 0;
+      return `<div><span>${esc(pretty(w.date))}</span><span><b>${w.kg} kg</b>${i ? `<em class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '+' : ''}${d}</em>` : ''}</span></div>`;
+    }).reverse().slice(0, 14).join('')}</div>` : ''}`;
 }
+
+// tap or drag on the chart: show the nearest weigh-in
+function chartTip(e) {
+  const wrap = e.target.closest('#chart'), C = S.chart;
+  if (!wrap || !C) return;
+  const r = wrap.querySelector('svg').getBoundingClientRect(), k = r.width / C.W;
+  const x = (e.clientX - r.left) / k;
+  let i = 0;
+  C.xs.forEach((v, j) => { if (Math.abs(v - x) < Math.abs(C.xs[i] - x)) i = j; });
+  const g = $('#cGuide'), d = $('#cDot'), tip = $('#cTip');
+  g.setAttribute('x1', C.xs[i]); g.setAttribute('x2', C.xs[i]); g.setAttribute('visibility', 'visible');
+  d.setAttribute('cx', C.xs[i]); d.setAttribute('cy', C.ys[i]); d.setAttribute('visibility', 'visible');
+  tip.innerHTML = `${esc(dayMonth(C.pts[i].date))} · <b>${C.pts[i].kg} kg</b><br>avg ${C.avg[i]} kg`;
+  tip.hidden = false;
+  const left = Math.min(Math.max(C.xs[i] * k, tip.offsetWidth / 2), r.width - tip.offsetWidth / 2);
+  tip.style.left = left + 'px';
+}
+$('#main').addEventListener('pointerdown', chartTip);
+$('#main').addEventListener('pointermove', e => { if (e.buttons || e.pointerType !== 'mouse') chartTip(e); });
 
 /* ---------- saving ---------- */
 function rowOf(el) { return el.closest('[data-id]'); }
@@ -642,6 +840,10 @@ function setWeight(card, kg) {
 }
 
 $('#main').addEventListener('click', async e => {
+  const key = e.target.closest('[data-k]');
+  if (key) return pinKey(key.dataset.k);
+  const go = e.target.closest('[data-go]');
+  if (go) { if (go.dataset.go !== S.data.date) load(go.dataset.go); return; }
   const chk = e.target.closest('.check');
   if (chk) {
     const card = rowOf(chk), it = find(card), isW = card.dataset.kind === 'w', k = isW ? 'done' : 'eaten';
@@ -783,7 +985,7 @@ document.addEventListener('click', e => {
 // Swipe left/right on the page to change day
 let sw = null;
 $('#main').addEventListener('touchstart', e => {
-  sw = e.target.closest('input, button, svg') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  sw = e.target.closest('input, button, svg, #chart') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
 }, { passive: true });
 $('#main').addEventListener('touchend', e => {
   if (!sw || !S.data) return;
