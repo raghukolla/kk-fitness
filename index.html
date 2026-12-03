@@ -202,6 +202,20 @@
   .wlist div:last-child { border-bottom: 0; }
   .wlist span { color: var(--muted); }
   .loading { opacity: .45; pointer-events: none; }
+  /* thin moving bar at the top while a fresh copy of the day loads behind the saved one */
+  body.refreshing::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 20;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent); background-size: 40% 100%;
+    background-repeat: no-repeat; animation: refreshbar 1.1s linear infinite; }
+  @keyframes refreshbar { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+  #sync.err { background: #fde8e4; color: var(--warn); }
+  @media (prefers-color-scheme: dark) { #sync.err { background: #3d1712; color: #ff8a73; } }
+  .failed { border: 1.5px solid var(--warn); }
+  .failed b { color: var(--warn); }
+  .failed ul { margin: 8px 0 12px; padding-left: 18px; font-size: 14px; }
+  .failed li { margin: 4px 0; }
+  .failed li small { display: block; color: var(--muted); font-size: 12px; }
+  .failed .row { display: flex; gap: 8px; }
+  .ghostbtn { border: 0; border-radius: 12px; padding: 9px 18px; font-weight: 700; background: var(--field); color: var(--ink); }
   .pin { margin-top: 40px; text-align: center; padding: 28px 20px; }
   .pin .lock { width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 12px; display: grid; place-items: center;
                color: #fff; background: linear-gradient(135deg, var(--g1), var(--g2)); }
@@ -495,10 +509,18 @@ async function call(fn, ...args) {
 const QK = 'kk-queue', DK = d => 'kk-day:' + d;
 const qGet = () => { try { return JSON.parse(localStorage.getItem(QK)) || []; } catch (e) { return []; } };
 const qSet = q => { localStorage.setItem(QK, JSON.stringify(q)); syncBadge(); };
+// Changes the Sheet turned down (e.g. the row was rewritten by the morning plan run) are kept here,
+// shown in a card at the top of the page, and can be sent again or dismissed. Nothing is dropped silently.
+const FK = 'kk-failed';
+const fGet = () => { try { return JSON.parse(localStorage.getItem(FK)) || []; } catch (e) { return []; } };
+const fSet = f => { localStorage.setItem(FK, JSON.stringify(f)); syncBadge(); };
 let flushing = false, retryT = 0, offline = false;
-function enqueue(key, fn, args) {
+let dirty = 0; // goes up on every local change and every finished sync (see load)
+function enqueue(key, fn, args, label) {
   const q = qGet().filter(o => o.key !== key); // a newer state of the same row replaces the older one
-  q.push({ key, fn, args, t: Date.now() });
+  q.push({ key, fn, args, label, t: Date.now() });
+  dirty++;
+  if (fGet().some(o => o.key === key)) fSet(fGet().filter(o => o.key !== key)); // superseded
   qSet(q);
   flush();
 }
@@ -511,8 +533,17 @@ async function flush() {
     const res = await rawCall('saveMany', [q.map(o => ({ fn: o.fn, args: o.args }))]);
     const sent = new Set(q.map(o => o.key + '@' + o.t));
     qSet(qGet().filter(o => !sent.has(o.key + '@' + o.t))); // keep anything changed while sending
-    const bad = (res || []).find(r => r && !r.ok);
-    toast(bad ? 'Not saved: ' + bad.error : offline ? 'Back online. All changes saved' : 'Saved', !!bad);
+    const failed = [];
+    (res || []).forEach((r, i) => { if (r && !r.ok && q[i]) failed.push(Object.assign({}, q[i], { error: r.error })); });
+    // a failed op is only kept if no newer change of the same row is already waiting
+    const live = new Set(qGet().map(o => o.key)), bad = failed.filter(o => !live.has(o.key));
+    if (bad.length) {
+      fSet(fGet().filter(o => !bad.some(b => b.key === o.key)).concat(bad));
+      softRender();
+    }
+    dirty++;
+    toast(bad.length ? (bad.length === 1 ? '1 change' : bad.length + ' changes') + ' not saved. See the top of the page'
+      : offline ? 'Back online. All changes saved' : 'Saved', !!bad.length);
     offline = false;
   } catch (e) {
     if (/WRONG_PIN/.test(e.message || e)) {
@@ -527,10 +558,25 @@ async function flush() {
   if (!offline && qGet().length) setTimeout(flush, 200);
 }
 function syncBadge() {
-  const n = qGet().length, b = $('#sync');
-  b.hidden = !n;
+  const n = qGet().length, nf = fGet().length, b = $('#sync');
+  b.hidden = !n && !nf;
   b.classList.toggle('busy', flushing);
-  b.innerHTML = svg('M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5') + (flushing ? 'Syncing' : n + ' waiting');
+  b.classList.toggle('err', !n && !!nf);
+  b.innerHTML = n ? svg('M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5') + (flushing ? 'Syncing' : n + ' waiting')
+    : svg('M12 8v5M12 16.5v.5M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z') + nf + ' not saved';
+}
+function retryFailed() {
+  const f = fGet(), q = qGet(), keys = new Set(q.map(o => o.key));
+  qSet(q.concat(f.filter(o => !keys.has(o.key)).map(o => ({ key: o.key, fn: o.fn, args: o.args, label: o.label, t: Date.now() }))));
+  fSet([]); dirty++; softRender(); flush();
+}
+function renderFailed() {
+  const f = fGet();
+  if (!f.length) return '';
+  return `<div class="card failed"><b>${f.length === 1 ? '1 change was' : f.length + ' changes were'} not saved</b>
+    <p class="meta" style="margin:4px 0 0">The Sheet turned ${f.length === 1 ? 'it' : 'them'} down, often because that day's plan was rewritten.</p>
+    <ul>${f.map(o => `<li>${esc(o.label || o.fn)}<small>${esc(o.error)}</small></li>`).join('')}</ul>
+    <div class="row"><button class="btn" data-fretry>Try again</button><button class="ghostbtn" data-fdismiss>Dismiss</button></div></div>`;
 }
 // apply changes still in the queue on top of a day's data (fresh from the server or saved on the phone)
 function overlayQueue(d) {
@@ -551,9 +597,24 @@ function cacheDay() {
     keys.slice(0, Math.max(0, keys.length - 14)).forEach(k => localStorage.removeItem(k)); // keep the last 14 days
   } catch (e) { /* storage full: the app still works online */ }
 }
+const deviceToday = () => new Date().toLocaleDateString('en-CA');
 function cachedDay(date) {
-  try { return JSON.parse(localStorage.getItem(DK(date || new Date().toLocaleDateString('en-CA')))); } catch (e) { return null; }
+  try {
+    const d = JSON.parse(localStorage.getItem(DK(date || deviceToday())));
+    if (d) d.today = deviceToday(); // the copy may have been saved on an earlier day
+    return d && overlayQueue(d);
+  } catch (e) { return null; }
 }
+// Re-render without the entrance animation, but never while someone is typing in a box on the page:
+// then wait until they leave it (their text is saved by the change event first).
+let renderPending = false;
+function softRender() {
+  if (!S.data || $('#pinBoxes')) return;
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && $('#main').contains(a)) { renderPending = true; return; }
+  renderPending = false; render();
+}
+$('#main').addEventListener('focusout', () => setTimeout(() => { if (renderPending) softRender(); }, 0));
 
 let pinBuf = '';
 function showPin(msg) {
@@ -622,31 +683,53 @@ function dayMonth(date) {
   return new Date(date + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
 
-async function load(date) {
+// Opens a day. If a copy is saved on the phone it is shown at once, and the fresh copy from the
+// Sheet replaces it when it arrives (a thin bar at the top shows that is happening).
+// quiet: refresh the day already on screen (no skeleton, no toast if it fails).
+let loadSeq = 0;
+async function load(date, quiet) {
   if (!localStorage.getItem('kk-pin')) return showPin();
-  if (!S.data || (date && date !== S.data.date) || $('#pinBoxes')) {
-    skeleton();
-    if (date) $('#dateLabel').innerHTML = `<b>${esc(weekday(date))}</b><small>${esc(dayMonth(date))}</small>`;
-  } else $('#main').classList.add('loading');
+  const seq = ++loadSeq, d0 = dirty, key = date || deviceToday();
+  const onPin = !!$('#pinBoxes');
+  const switching = onPin || !S.data || key !== S.data.date;
+  let shown = false;
+  if (switching) {
+    const saved = !onPin && cachedDay(key);
+    if (saved) { S.data = saved; render(true); shown = true; }
+    else {
+      skeleton();
+      if (date) $('#dateLabel').innerHTML = `<b>${esc(weekday(date))}</b><small>${esc(dayMonth(date))}</small>`;
+    }
+  }
+  document.body.classList.add('refreshing');
   try {
-    S.data = overlayQueue(await call('getDay', date));
+    const fresh = await call('getDay', date);
+    if (seq !== loadSeq) return; // another day was opened meanwhile
+    const same = !!S.data && S.data.date === fresh.date && !$('#pinBoxes');
+    if (same && (dirty !== d0 || Object.keys(saveT).length)) {
+      // a change was made or synced while this copy was on its way, so it may not include it:
+      // keep what is on screen and fetch again in a moment
+      setTimeout(() => { if (seq === loadSeq) load(fresh.date, true); }, 1500);
+      return;
+    }
+    const next = overlayQueue(fresh), changed = !same || JSON.stringify(next) !== JSON.stringify(S.data);
+    S.data = next;
     cacheDay();
-    render(true);
+    if (changed) { if (switching && !shown) render(true); else softRender(); }
     flush();
   } catch (e) {
-    const saved = !/PIN needed/.test(e.message) && cachedDay(date);
-    if (saved) {
-      S.data = overlayQueue(saved);
+    if (seq !== loadSeq || /PIN needed/.test(e.message)) return;
+    if (shown || (quiet && S.data)) {
       offline = true;
-      render(true);
-      toast('No connection. Showing the copy saved on this phone');
-    } else if (!/PIN needed/.test(e.message)) {
+      if (!quiet) toast('No connection. Showing the copy saved on this phone');
+    } else {
       toast('Could not load: ' + (e.message || e), true);
       if (S.data) render(); // put the last day back instead of leaving the skeleton up
       else $('#main').innerHTML = '<div class="card empty"><b>Could not load</b>Check your connection, then <a href="" style="color:var(--accent);font-weight:700">try again</a>.</div>';
     }
+  } finally {
+    if (seq === loadSeq) document.body.classList.remove('refreshing');
   }
-  $('#main').classList.remove('loading');
 }
 
 function applyPerson() {
@@ -667,6 +750,7 @@ function render(animate) {
   if (S.tab === 'workout') html = renderHero() + renderWeek() + renderWorkout();
   else if (S.tab === 'meals') html = renderHero() + renderWeek() + renderMeals();
   else html = renderWeight();
+  html = renderFailed() + html;
   const m = $('#main');
   // remember where each card was so a re-ordered card can slide to its new place
   const before = {};
@@ -962,18 +1046,29 @@ function find(card) {
   const list = card.dataset.kind === 'w' ? S.data.workouts : S.data.meals;
   return list.find(x => x.id === card.dataset.id);
 }
-function persist(card) {
-  const it = find(card);
-  if (card.dataset.kind === 'w') enqueue('w:' + it.id, 'saveWorkout', [it.id, it.done, it.weight, it.notes]);
-  else enqueue('m:' + it.id, 'saveMeal', [it.id, it.eaten, it.notes]);
-  cacheDay();
+function persist(card) { persistItem(find(card), card.dataset.kind, S.data.date); }
+function persistItem(it, kind, date) {
+  const when = ' · ' + it.person + ', ' + dayMonth(date);
+  if (kind === 'w') enqueue('w:' + it.id, 'saveWorkout', [it.id, it.done, it.weight, it.notes], it.exercise + when);
+  else enqueue('m:' + it.id, 'saveMeal', [it.id, it.eaten, it.notes], (it.meal || 'Meal') + ': ' + it.dish + when);
+  if (S.data && S.data.date === date) cacheDay();
 }
 
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+// Short-delay saves (the ±2.5 kg buttons). The row is captured now, so the save still goes out
+// right if the day changes or a fresh copy of the day arrives before it fires.
 const saveT = {};
 function persistSoon(card) {
-  clearTimeout(saveT[card.dataset.id]);
-  saveT[card.dataset.id] = setTimeout(() => persist(card), 700);
+  const id = card.dataset.id, it = find(card), kind = card.dataset.kind, date = S.data.date;
+  clearTimeout(saveT[id]);
+  dirty++;
+  saveT[id] = setTimeout(() => {
+    delete saveT[id];
+    // a fresh copy may have replaced this row object meanwhile: carry the new weight over to it
+    const cur = S.data && S.data.date === date && (kind === 'w' ? S.data.workouts : S.data.meals).find(x => x.id === id);
+    if (cur && cur !== it) { cur.weight = it.weight; softRender(); }
+    persistItem(it, kind, date);
+  }, 700);
 }
 function setWeight(card, kg) {
   const it = find(card);
@@ -985,6 +1080,11 @@ function setWeight(card, kg) {
 $('#main').addEventListener('click', async e => {
   const key = e.target.closest('[data-k]');
   if (key) return pinKey(key.dataset.k);
+  if (e.target.closest('[data-fretry]')) return retryFailed();
+  if (e.target.closest('[data-fdismiss]')) {
+    if (confirm('Throw away the changes that were not saved?')) { fSet([]); render(); }
+    return;
+  }
   const go = e.target.closest('[data-go]');
   if (go) { if (go.dataset.go !== S.data.date) load(go.dataset.go); return; }
   const chk = e.target.closest('.check');
@@ -1043,7 +1143,8 @@ $('#main').addEventListener('click', async e => {
   if (e.target.id === 'saveKg') {
     const kg = parseFloat($('#kg').value);
     if (!(kg > 20 && kg < 300)) return toast('Enter a weight in kg', true);
-    enqueue('b:' + S.data.date + ':' + S.person, 'saveBodyWeight', [S.data.date, S.person, kg]);
+    enqueue('b:' + S.data.date + ':' + S.person, 'saveBodyWeight', [S.data.date, S.person, kg],
+      'Weigh-in ' + kg + ' kg · ' + S.person + ', ' + dayMonth(S.data.date));
     overlayQueue(S.data); cacheDay(); render();
   }
 });
@@ -1055,31 +1156,56 @@ $('#main').addEventListener('change', e => {
 
 /* ---------- rest timer ---------- */
 // Counts from a fixed end time, so it stays right if the phone sleeps or the app is in the background.
-const T = { end: 0, total: 0, iv: 0, ac: null };
+// If the app is in the background or the screen is off when rest ends, a phone notification
+// (with vibration and the phone's notification sound) says so. Best effort: the phone may pause
+// the app after a few minutes in the background.
+const T = { end: 0, total: 0, iv: 0, to: 0, fired: false, ac: null };
 const RING = 2 * Math.PI * 16;
 const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 function startRest(sec) {
   if (!(sec > 0)) return;
   try { T.ac = T.ac || new (window.AudioContext || window.webkitAudioContext)(); T.ac.resume(); } catch (e) {}
-  T.total = sec; T.end = Date.now() + sec * 1000;
+  // ask once for permission to notify (this runs from a tap, which the browser needs)
+  if ('Notification' in window && Notification.permission === 'default' && !localStorage.getItem('kk-notif-asked')) {
+    localStorage.setItem('kk-notif-asked', '1');
+    try { Notification.requestPermission(); } catch (e) {}
+  }
+  T.total = sec; T.end = Date.now() + sec * 1000; T.fired = false;
   $('#timer').hidden = false; $('#timer').classList.remove('over'); $('#tLabel').textContent = 'Rest';
   document.body.classList.add('timing');
-  clearInterval(T.iv); T.iv = setInterval(tickRest, 250); tickRest();
+  clearInterval(T.iv); clearTimeout(T.iv); T.iv = setInterval(tickRest, 250); armRest(); tickRest();
+}
+function armRest() { // one exact timer for the end, as the 250 ms ticks slow down in the background
+  clearTimeout(T.to); T.to = setTimeout(tickRest, Math.max(0, T.end - Date.now()) + 30);
 }
 function tickRest() {
   const left = Math.max(0, Math.ceil((T.end - Date.now()) / 1000));
   $('#tLeft').textContent = mmss(left);
   $('#tRing').style.strokeDashoffset = (RING * (1 - left / T.total)).toFixed(1);
-  if (left > 0) return;
-  clearInterval(T.iv);
+  if (left > 0 || T.fired) return;
+  T.fired = true;
+  clearInterval(T.iv); clearTimeout(T.to);
   $('#tLabel').textContent = 'Next set';
   $('#timer').classList.add('over');
   buzz([200, 100, 200]); beep();
+  if (document.hidden) restNote();
   T.iv = setTimeout(stopRest, 5000);
 }
 function stopRest() {
-  clearInterval(T.iv); clearTimeout(T.iv);
+  clearInterval(T.iv); clearTimeout(T.iv); clearTimeout(T.to);
   $('#timer').hidden = true; document.body.classList.remove('timing');
+}
+async function swReg() {
+  try { return 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null; } catch (e) { return null; }
+}
+async function restNote() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const opts = { body: 'Rest is over. Time for the next set.', tag: 'kk-rest', renotify: true,
+    vibrate: [200, 100, 200, 100, 200], icon: 'icon-192.png', badge: 'icon-192.png' };
+  try { const reg = await swReg(); reg ? await reg.showNotification('Next set', opts) : new Notification('Next set', opts); } catch (e) {}
+}
+async function closeRestNote() {
+  try { const reg = await swReg(); if (reg) (await reg.getNotifications({ tag: 'kk-rest' })).forEach(n => n.close()); } catch (e) {}
 }
 function beep() {
   const ac = T.ac; if (!ac) return;
@@ -1094,7 +1220,7 @@ function beep() {
 }
 $('#tAdd').onclick = () => {
   if (Date.now() >= T.end) return startRest(15);
-  T.end += 15000; T.total += 15; tickRest();
+  T.end += 15000; T.total += 15; armRest(); tickRest();
 };
 $('#tStop').onclick = stopRest;
 
@@ -1156,16 +1282,22 @@ const syncThemeColor = () => document.querySelector('meta[name=theme-color]')
   .setAttribute('content', getComputedStyle(document.body).backgroundColor);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncThemeColor);
 
-// Reload when the home-screen app comes back to the front on a new day
+// When the app comes back to the front: send anything waiting, close the rest-timer notification,
+// open today if the date has moved on, else quietly refresh the day on screen if the app was away
+// for over a minute (so ticks made on the other phone show up).
+let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && S.data && S.data.date === S.data.today &&
-      new Date().toLocaleDateString('en-CA') !== S.data.today) load();
+  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+  flush();
+  closeRestNote();
+  if (!S.data || $('#pinBoxes')) return;
+  if (S.data.date === S.data.today && deviceToday() !== S.data.today) return load();
+  if (hiddenAt && Date.now() - hiddenAt > 60000) load(S.data.date, true);
 });
 
-// send anything waiting as soon as the connection or the app comes back
+// send anything waiting as soon as the connection comes back
 addEventListener('online', flush);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flush(); });
-$('#sync').onclick = flush;
+$('#sync').onclick = () => qGet().length ? flush() : scrollTo({ top: 0, behavior: 'smooth' });
 syncBadge();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:')
