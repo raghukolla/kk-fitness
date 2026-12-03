@@ -62,6 +62,24 @@
   #sync.busy svg.i { animation: spin 1s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-color-scheme: dark) { #sync { background: #3a2412; color: #ffa94d; } }
+  .routine { padding: 12px 14px; }
+  .rhead { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: transparent;
+           padding: 0; text-align: left; font-weight: 800; font-size: 16px; letter-spacing: -.01em; }
+  .rhead .ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none;
+                background: var(--accent-soft); color: var(--accent); }
+  .rhead .ico.all { background: linear-gradient(135deg, var(--g1), var(--g2)); color: #fff; }
+  .rhead .ico svg.i { width: 20px; height: 20px; }
+  .rhead small { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+  .rhead .chev { margin-left: auto; color: var(--muted); transition: transform .2s; }
+  .rhead .chev.open { transform: rotate(180deg); }
+  .rlines { margin-top: 8px; }
+  .rline { display: flex; gap: 12px; align-items: flex-start; width: 100%; border: 0; background: transparent;
+           padding: 9px 0 9px 9px; border-top: 1px solid var(--line); text-align: left; font-size: 14.5px; line-height: 1.4; }
+  .rline .box { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--line); flex: none;
+                display: grid; place-items: center; color: #fff; transition: background .15s, border-color .15s; }
+  .rline .box svg.i { width: 14px; height: 14px; stroke-width: 3; }
+  .rline.on .box { background: var(--accent); border-color: var(--accent); }
+  .rline.on span { color: var(--muted); text-decoration: line-through; }
   .extip { margin-top: 8px; padding: 9px 12px; border-radius: 12px; background: var(--field); color: var(--muted);
            font-size: 13px; line-height: 1.45; }
   .extip b { color: var(--ink); }
@@ -380,7 +398,9 @@ if (LOCAL) {
     day: { Date: '2026-12-03', Session: 'Lower A', Focus: 'Easy week: stop each set with about 3 reps left. Squat focus, first time, so write down your weights',
       'Kaju food': 'Anything, no seafood (chicken tikka at lunch)', 'Kukkapilla food': 'Veg, no eggs (last day; normal rules from Fri 4 Dec)',
       'Kaju target': '2,800 kcal, 140-160 g protein', 'Kukkapilla target': '1,650 kcal, 110-120 g protein', 'Next gym day': 'Upper B (rest Fri, train Sat)',
-      'Kaju kcal': '2,800', 'Kaju protein': '140', 'Kukkapilla kcal': '1,650', 'Kukkapilla protein': '110' },
+      'Kaju kcal': '2,800', 'Kaju protein': '140', 'Kukkapilla kcal': '1,650', 'Kukkapilla protein': '110',
+      'Warm-up': '5 min incline walk or bike\n10 bodyweight squats, 10 hip hinges, 10 leg swings each side\n2-3 light ramp-up sets before squats',
+      'Cool-down': '5 min easy walk\nStanding hamstring stretch, 30 s each side\nKneeling hip flexor stretch, 30 s each side\nCalf stretch against a wall, 30 s each side' },
     workouts: [W(1, 'Barbell back squat', 'bb-back-squat', 3, '6-8', 120, 60, null, 'Big breath and brace before each rep, knees track over the toes.'),
       W(2, 'Romanian deadlift', 'romanian-deadlift', 3, '8-10', 90, '', null),
       W(3, 'Leg press', 'leg-press', 3, '10-12', 90, 125, { date: '2026-11-28', weight: '120', notes: 'easy' }, 'Lower back stays on the pad, don\'t lock the knees.'),
@@ -421,7 +441,8 @@ const S = {
   person: localStorage.getItem('kk-person') || 'Kaju',
   tab: localStorage.getItem('kk-tab') || 'workout',
   data: null,
-  tips: new Set() // exercises whose form tips are open
+  tips: new Set(), // exercises whose form tips are open
+  open: {}          // warm-up / cool-down cards opened or closed by hand
 };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -437,6 +458,9 @@ const IC = {
   timer: svg('M12 21.5a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9.5v4l2.5 1.5M9.5 2.5h5'),
   redo: svg('M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5'),
   lock: svg('M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11'),
+  warm: svg('M3 12h4l3-7 4 14 3-7h4'),
+  cool: svg('M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7'),
+  chev: svg('M6 9l6 6 6-6'),
   info: svg('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 7.5v.5')
 };
 
@@ -744,13 +768,37 @@ function renderWeek() {
 }
 
 /* ---------- tabs ---------- */
+/* ---------- warm-up / cool-down ---------- */
+// The plan's Warm-up and Cool-down columns (one step per line) shown as checklists.
+// Ticks stay on this phone and don't count toward "workout done" or the streak.
+const ROUT = { wu: { col: 'Warm-up', title: 'Warm-up', icon: 'warm' }, cd: { col: 'Cool-down', title: 'Cool-down', icon: 'cool' } };
+const rKey = kind => `kk-${kind}:${S.data.date}:${S.person}`;
+const rTicks = kind => { try { return new Set(JSON.parse(localStorage.getItem(rKey(kind))) || []); } catch (e) { return new Set(); } };
+function routineLines(kind) {
+  const t = S.data.day && S.data.day[ROUT[kind].col];
+  return String(t || '').split(/\n|;/).map(x => x.trim()).filter(Boolean);
+}
+function renderRoutine(kind) {
+  const lines = routineLines(kind), R = ROUT[kind];
+  if (!lines.length) return '';
+  const ticks = rTicks(kind), n = lines.filter((_, i) => ticks.has(i)).length, all = n === lines.length;
+  const ok = rKey(kind), open = ok in S.open ? S.open[ok] : !all; // closes itself once every step is ticked
+  return `<div class="card routine">
+    <button class="rhead" data-rtoggle="${kind}" aria-expanded="${open}"><span class="ico ${all ? 'all' : ''}">${all ? IC.check : IC[R.icon]}</span>
+      <span>${R.title}<small>${all ? 'Done' : `${n} of ${lines.length} done`}</small></span><span class="chev ${open ? 'open' : ''}">${IC.chev}</span></button>
+    ${open ? `<div class="rlines">${lines.map((l, i) => `<button class="rline ${ticks.has(i) ? 'on' : ''}" data-rline="${kind}:${i}">
+      <i class="box">${ticks.has(i) ? IC.check : ''}</i><span>${esc(l)}</span></button>`).join('')}</div>` : ''}
+  </div>`;
+}
+
 function renderWorkout() {
   const list = S.data.workouts.filter(w => w.person === S.person);
-  if (!list.length) return `<div class="card empty">${IC.rest}<b>Rest day</b>No workout planned for ${esc(S.person)}.<br>Go for a walk and get your steps in.</div>`;
+  if (!list.length) return `<div class="card empty">${IC.rest}<b>Rest day</b>No workout planned for ${esc(S.person)}.<br>Go for a walk and get your steps in.</div>` +
+    renderRoutine('wu') + renderRoutine('cd');
   const done = list.filter(w => w.done).length;
   // keep the plan's numbering, but move finished exercises to the bottom
   const rows = list.map((w, i) => ({ w, n: i + 1 })).sort((a, b) => a.w.done - b.w.done);
-  return `<div class="sec"><h3>Exercises</h3><span>${done} of ${list.length} done</span></div>` +
+  return renderRoutine('wu') + `<div class="sec"><h3>Exercises</h3><span>${done} of ${list.length} done</span></div>` +
     rows.map(({ w, n }) => `<div class="card item ${w.done ? 'done' : ''}" data-id="${esc(w.id)}" data-kind="w">
       <button class="check ${w.done ? 'on' : ''}" aria-label="Done">${w.done ? IC.check : n}</button>
       <div><div class="title">${esc(w.exercise)}</div>
@@ -767,7 +815,7 @@ function renderWorkout() {
             <button data-step="2.5" aria-label="Plus 2.5 kg">+2.5</button>
           </div>
           <input type="text" placeholder="Notes (reps, how it felt)" value="${esc(w.notes)}" data-f="notes">
-        </div></div></div>`).join('');
+        </div></div></div>`).join('') + (routineLines('cd').length ? '<div class="sec"><h3>After</h3></div>' + renderRoutine('cd') : '');
 }
 
 // newer rows have numbers (Sets, Reps, Rest (s)); older rows only the text columns
@@ -977,6 +1025,20 @@ $('#main').addEventListener('click', async e => {
     const card = rowOf(fill), it = find(card), kg = parseFloat(it.last && it.last.weight);
     if (!isNaN(kg)) { setWeight(card, kg); buzz(8); }
     return;
+  }
+  const rt = e.target.closest('[data-rtoggle]');
+  if (rt) {
+    const k = rKey(rt.dataset.rtoggle), lines = routineLines(rt.dataset.rtoggle);
+    const cur = k in S.open ? S.open[k] : !lines.every((_, i) => rTicks(rt.dataset.rtoggle).has(i));
+    S.open[k] = !cur; render(); return;
+  }
+  const rl = e.target.closest('[data-rline]');
+  if (rl) {
+    const [kind, i] = rl.dataset.rline.split(':'), t = rTicks(kind);
+    t.has(+i) ? t.delete(+i) : (t.add(+i), buzz(10));
+    localStorage.setItem(rKey(kind), JSON.stringify([...t]));
+    if (t.size === routineLines(kind).length) delete S.open[rKey(kind)]; // all done: let it fold away
+    render(); return;
   }
   const tipB = e.target.closest('[data-tip]');
   if (tipB) { const id = rowOf(tipB).dataset.id; S.tips.has(id) ? S.tips.delete(id) : S.tips.add(id); render(); return; }
