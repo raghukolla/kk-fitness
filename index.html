@@ -381,14 +381,12 @@
 <div id="toast"></div>
 
 <script>
-/* ---------- local preview shim (only used outside Apps Script) ---------- */
-// Three ways this page runs:
+/* ---------- API ---------- */
+// Two ways this page runs:
 //  - localhost preview: sample data, PIN 123456, nothing saved
-//  - inside Apps Script (script.google.com): google.script.run
-//  - GitHub Pages home-screen app: fetch() to the Apps Script web app
+//  - GitHub Pages home-screen app: fetch() to the Apps Script web app (JSON API)
 const API_URL = 'https://script.google.com/macros/s/AKfycbzK596JOyMRvxKHmBJmkicB69d26rKhQTcZo34852sWtCQttu6B6eX74DChNwqiuhRe/exec';
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const IN_GAS = !LOCAL && typeof google !== 'undefined' && !!google.script;
 const MOCK = {};
 if (LOCAL) {
   const W = (n, ex, exId, setsN, reps, restS, targetKg, last, tip) => ({ id: 'W-20261203-K' + n, person: 'Kaju', session: 'Lower A', order: n,
@@ -471,8 +469,6 @@ function rawCall(fn, args) {
     if (pin !== '123456') return rej(new Error('WRONG_PIN'));
     try { res(MOCK[fn](...args)); } catch (e) { rej(e); }
   }, 150));
-  if (IN_GAS) return new Promise((res, rej) =>
-    google.script.run.withSuccessHandler(res).withFailureHandler(rej).api(pin, fn, args));
   return fetch(API_URL, {
     method: 'POST', redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // no CORS preflight
@@ -1172,7 +1168,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 $('#sync').onclick = flush;
 syncBadge();
 
-if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_GAS)
+if ('serviceWorker' in navigator && location.protocol === 'https:')
   navigator.serviceWorker.register('sw.js').catch(() => {});
 
 applyPerson();
