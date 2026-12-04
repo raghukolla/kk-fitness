@@ -47,33 +47,67 @@
           stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
   /* ---------- header ---------- */
-  header { position: fixed; top: 0; left: 0; right: 0; z-index: 5; background: var(--glass);
-           -webkit-backdrop-filter: saturate(1.6) blur(16px); backdrop-filter: saturate(1.6) blur(16px);
-           padding: calc(12px + env(safe-area-inset-top)) 16px 12px; transition: padding .3s ease; }
-  body.compact header { padding-bottom: 8px; }
+  /* The header (just the date row) floats over the page; the page starts below it (--hh).
+     The big Kaju/Kukkapilla switch is part of the page, so it scrolls up together with the cards (nothing slides
+     behind it). When it reaches the date row the page is "folded" (body.folded): it morphs into the mini
+     K / KP switch in the header (a "ghost" pill flies between them, see foldHeader()). */
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 5; pointer-events: none;
+           padding: calc(12px + env(safe-area-inset-top)) 16px 12px; }
+  header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--glass);
+           -webkit-backdrop-filter: saturate(1.6) blur(16px); backdrop-filter: saturate(1.6) blur(16px); }
+  header .datebar > * { pointer-events: auto; }
+  /* folded: a hairline and a soft shadow fade in under the header, so it reads as a bar the switch docks into */
+  header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
+                  background: var(--line); box-shadow: 0 6px 18px -4px rgba(16,24,40,.16); opacity: 0; transition: opacity .3s ease; }
+  body.folded header::after { opacity: 1; }
   .hwrap { max-width: 640px; margin: 0 auto; }
   .row { display: flex; align-items: center; gap: 8px; }
   .between { justify-content: space-between; }
+  .datebar { position: relative; }
   .datebar .d { flex: 1; min-width: 0; }
   .datebar .d b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15;
-                  transition: font-size .3s ease; }
-  body.compact .datebar .d b { font-size: 20px; }
-  /* scrolled down: the big switch folds away and a mini K / KP switch slides into the date row */
-  .seg { max-height: 64px; overflow: hidden;
-         transition: max-height .32s ease, margin-top .32s ease, padding .32s ease, opacity .2s ease, transform .32s ease; }
-  body.compact .seg { max-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; opacity: 0;
-                      transform: scale(.94); pointer-events: none; }
-  .mini { position: relative; display: flex; flex: none; width: 0; opacity: 0; overflow: hidden; padding: 3px 0;
-          border-radius: 999px; background: var(--card); box-shadow: var(--shadow); margin-left: -8px;
-          transition: width .32s cubic-bezier(.3,1.3,.5,1), opacity .2s ease, margin .32s ease, padding .32s ease; }
-  body.compact .mini { width: 76px; opacity: 1; padding: 3px; margin-left: 0; }
-  .mini::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; right: 50%; border-radius: 999px;
+                  transform-origin: left center; transition: transform .3s cubic-bezier(.3,1,.4,1); }
+  /* folded: the date gets a little smaller to make room for the Today icon and the mini switch */
+  body.folded .datebar .d b { transform: scale(.84); }
+  .datebar .d small { display: block; }
+  .segwrap { max-width: 640px; margin: 0 auto; padding: var(--hh, 68px) 16px 0; }
+  .segwrap .seg { margin-top: 0; }
+  body.folded .seg { opacity: 0; pointer-events: none; }
+  /* the Today button gives its place to the mini switch; the sync pill moves left of it */
+  #todayBtn { display: inline-flex; align-items: center; justify-content: center; transition: transform .3s ease; }
+  #todayBtn[hidden] { display: none; }
+  #todayBtn .tdi { display: none; width: 18px; height: 18px; }
+  body.folded #todayBtn { width: 36px; height: 36px; padding: 0; transform: translateX(-84px); }
+  body.folded #todayBtn .tdl { display: none; }
+  body.folded #todayBtn .tdi { display: block; }
+  #sync { transition: transform .45s cubic-bezier(.3,1,.4,1); }
+  body.folded #sync { transform: translateX(-84px); }
+  .mini { position: absolute; right: 92px; top: 50%; transform: translateY(-50%); display: flex; width: 76px; padding: 4px;
+          border-radius: 999px; background: var(--card); box-shadow: var(--shadow); opacity: 0; }
+  header .datebar > .mini { pointer-events: none; }
+  body.folded .mini { opacity: 1; }
+  body.folded header .datebar > .mini { pointer-events: auto; }
+  /* the pill that flies between the two switches */
+  .ghost { position: fixed; z-index: 6; pointer-events: none; display: flex; padding: 4px; overflow: hidden;
+           border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-weight: 700; }
+  .ghost i { position: absolute; top: 4px; bottom: 4px; left: 4px; right: 50%; border-radius: 999px;
+             background: linear-gradient(135deg, var(--g1), var(--g2)); }
+  /* it carries the switch's contents: the K / KP letters stay the whole way, the names shrink away (or grow back) */
+  .ghost .gh { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center;
+               color: var(--muted); white-space: nowrap; }
+  .ghost .gh.on { color: #fff; }
+  .ghost .gav { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none;
+                font-size: 11px; font-weight: 800; background: var(--field); }
+  .ghost .gh.on .gav { background: rgba(255,255,255,.25); }
+  .ghost .gname { overflow: hidden; margin-left: 8px; max-width: 120px; }
+  body[data-p="Kukkapilla"] .ghost i { left: 50%; right: 4px; }
+  .mini::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; right: 50%; border-radius: 999px;
                   background: linear-gradient(135deg, var(--g1), var(--g2));
                   transition: left .32s cubic-bezier(.3,1.25,.5,1), right .5s .1s cubic-bezier(.3,1.5,.5,1); }
-  body[data-p="Kukkapilla"] .mini::before { left: 50%; right: 3px;
+  body[data-p="Kukkapilla"] .mini::before { left: 50%; right: 4px;
                   transition: right .32s cubic-bezier(.3,1.25,.5,1), left .5s .1s cubic-bezier(.3,1.5,.5,1); }
-  .mini button { position: relative; flex: 1; min-width: 35px; height: 30px; border: 0; background: transparent; padding: 0;
-                 border-radius: 999px; font-size: 11.5px; font-weight: 800; color: var(--muted); transition: color .25s; }
+  .mini button { position: relative; flex: 1; min-width: 0; height: 28px; border: 0; background: transparent; padding: 0;
+                 border-radius: 999px; font-size: 11px; font-weight: 800; color: var(--muted); transition: color .25s; }
   .mini button.on { color: #fff; }
   .datebar .d small { color: var(--muted); font-size: 13px; font-weight: 500; }
   .icon { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--card);
@@ -464,7 +498,7 @@
   main.anim > * { animation: rise .5s cubic-bezier(.2,.9,.3,1.15) both; animation-delay: var(--d, 0s); }
   /* never let a sliding card make the page wider than the screen (the phone would zoom out and nudge the tab bar) */
   body { overflow-x: hidden; }
-  main { overflow-x: clip; padding-top: calc(var(--hh, 124px) + 4px); }
+  main { overflow-x: clip; padding-top: 4px; }
   main.from-right { --sx: 34px; --sy: 0px; }
   main.from-left { --sx: -34px; --sy: 0px; }
 
@@ -656,17 +690,19 @@
     <div class="row datebar">
       <div class="d" id="dateLabel"><b>K &amp; K Fitness</b><small>Loading…</small></div>
       <button id="sync" class="pill" hidden aria-live="polite"></button>
-      <button id="todayBtn" class="pill" hidden>Today</button>
+      <button id="todayBtn" class="pill" hidden aria-label="Today"><span class="tdl">Today</span><svg class="i tdi" viewBox="0 0 24 24"><path d="M7 3v3M17 3v3M4.5 6h15v14h-15zM4.5 10h15M12 14.5v.5"/></svg></button>
       <div class="mini" id="mini" aria-label="Switch person"><button data-p="Kaju" aria-label="Kaju">K</button><button data-p="Kukkapilla" aria-label="Kukkapilla">KP</button></div>
       <button id="prev" class="icon" aria-label="Previous day"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
       <button id="next" class="icon" aria-label="Next day"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
-    <div class="seg" id="people">
-      <button data-p="Kaju"><span class="av">K</span>Kaju</button>
-      <button data-p="Kukkapilla"><span class="av">KP</span>Kukkapilla</button>
-    </div>
   </div>
 </header>
+<div class="segwrap">
+  <div class="seg" id="people">
+    <button data-p="Kaju"><span class="av">K</span>Kaju</button>
+    <button data-p="Kukkapilla"><span class="av">KP</span>Kukkapilla</button>
+  </div>
+</div>
 <main id="main"><div class="empty">Loading…</div></main>
 <nav class="tabbar" id="tabs">
   <span id="tpill"></span>
@@ -1898,7 +1934,7 @@ function switchPerson(p) {
   applyPerson(); buzz(10);
   if (RM() || !S.data) return render(true);
   switching = true;
-  const mini = document.body.classList.contains('compact'), seg = mini ? $('#mini') : $('#people');
+  const mini = document.body.classList.contains('folded'), seg = mini ? $('#mini') : $('#people');
   seg.classList.remove('goo'); void seg.offsetWidth; seg.classList.add('goo');
   // the old cards slip out toward the side the pill left from
   const m = $('#main');
@@ -1943,18 +1979,68 @@ $('#people').addEventListener('click', e => {
 $('#mini').addEventListener('click', e => {
   const b = e.target.closest('[data-p]'); if (b) switchPerson(b.dataset.p);
 });
-// Header: content starts below the full header (--hh); scrolling down folds the switch into the mini one.
-// Different thresholds down / up so it doesn't flicker at the edge.
-let compact = false;
-function measureHeader() {
-  if (!compact) document.body.style.setProperty('--hh', $('header').offsetHeight + 'px');
+// Fold: the big switch scrolls with the page; when it reaches the bottom of the date row it morphs into the
+// mini switch, and when it comes back down (8 px of slack so it doesn't flicker) it morphs back. A pill that
+// looks like the switch (the "ghost") flies between them, carrying the letters while the names shrink or grow.
+// The flight is drawn frame by frame toward where its target is right now, so it lands on the big switch
+// even while the page is still scrolling.
+let folded = false, morph = null;
+function measureHeader() { document.body.style.setProperty('--hh', $('header').offsetHeight + 'px'); }
+// CSS-style cubic-bezier easing (the same springy curve as the rest of the app)
+function bezier(x1, y1, x2, y2) {
+  const [ax, bx, cx] = [1 - 3 * x2 + 3 * x1, 3 * x2 - 6 * x1, 3 * x1], [ay, by, cy] = [1 - 3 * y2 + 3 * y1, 3 * y2 - 6 * y1, 3 * y1];
+  const X = t => ((ax * t + bx) * t + cx) * t, Y = t => ((ay * t + by) * t + cy) * t, dX = t => (3 * ax * t + 2 * bx) * t + cx;
+  return x => { let t = x; for (let i = 0; i < 6; i++) { const d = dX(t); if (Math.abs(d) < 1e-6) break; t -= (X(t) - x) / d; } return Y(Math.max(0, Math.min(1, t))); };
+}
+const FLY = bezier(.3, 1.12, .4, 1), FLY_MS = 300;
+function stopMorph() {
+  if (!morph) return;
+  cancelAnimationFrame(morph.raf); morph.anims.forEach(a => a.cancel());
+  morph.ghost.remove(); morph.arriving.style.opacity = ''; morph = null;
+}
+function foldHeader(f) {
+  stopMorph(); // a morph still running: drop it and start from where things are
+  const seg = $('#people'), mini = $('#mini');
+  const from = (f ? seg : mini).getBoundingClientRect();
+  folded = f; document.body.classList.toggle('folded', f);
+  document.querySelectorAll('.greet').forEach(g => g.remove()); // it was placed under the switch that just moved
+  buzz(6); // a light tap, like it docking
+  if (RM()) return;
+  const arriving = f ? mini : seg, target = () => arriving.getBoundingClientRect();
+  arriving.style.opacity = '0'; // the pill stands in for it until it lands
+  // the pill looks like the big switch at one end and like the mini one at the other
+  const g = document.createElement('div');
+  g.className = 'ghost';
+  g.innerHTML = '<i></i>' + [['Kaju', 'K'], ['Kukkapilla', 'KP']].map(([n, l]) =>
+    `<span class="gh ${n === S.person ? 'on' : ''}"><span class="gav">${l}</span><span class="gname">${n}</span></span>`).join('');
+  const place = r => { g.style.left = r.left + 'px'; g.style.top = r.top + 'px'; g.style.width = r.width + 'px'; g.style.height = r.height + 'px'; };
+  place(from);
+  document.body.appendChild(g);
+  const opt = { duration: FLY_MS, easing: 'cubic-bezier(.3,1.12,.4,1)', fill: 'forwards' };
+  const big = { opacity: 1, maxWidth: '120px', marginLeft: '8px' }, small = { opacity: 0, maxWidth: '0px', marginLeft: '0px' };
+  const names = f ? [big, { opacity: 0, offset: .45 }, small] : [small, { opacity: 0, offset: .55 }, big];
+  const anims = [];
+  g.querySelectorAll('.gname').forEach(n => anims.push(n.animate(names, opt)));
+  g.querySelectorAll('.gav').forEach(v => {
+    const bg = getComputedStyle(v).backgroundColor, none = 'rgba(0,0,0,0)';
+    // the letter circles go with the names, so nothing but the settle is still changing when the pill lands
+    anims.push(v.animate(f ? [{ backgroundColor: bg }, { backgroundColor: none, offset: .45 }, { backgroundColor: none }]
+                           : [{ backgroundColor: none }, { backgroundColor: none, offset: .55 }, { backgroundColor: bg }], opt));
+  });
+  const t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / FLY_MS), e = FLY(k), to = target(), mix = (a, b) => a + (b - a) * e;
+    place({ left: mix(from.left, to.left), top: mix(from.top, to.top), width: mix(from.width, to.width), height: mix(from.height, to.height) });
+    if (k < 1) { morph.raf = requestAnimationFrame(step); return; }
+    g.remove(); arriving.style.opacity = ''; morph = null;
+  };
+  morph = { raf: requestAnimationFrame(step), anims, ghost: g, arriving };
 }
 addEventListener('scroll', () => requestAnimationFrame(() => {
-  const c = compact ? scrollY > 12 : scrollY > 44;
-  if (c !== compact) {
-    compact = c; document.body.classList.toggle('compact', c);
-    document.querySelectorAll('.greet').forEach(g => g.remove()); // it was placed under the switch that just moved
-  }
+  // fold once the switch is mostly tucked under the date row (about 30 px of scroll), so small nudges don't fold it
+  const hb = $('.datebar').getBoundingClientRect().bottom - 18, top = $('#people').getBoundingClientRect().top;
+  const f = folded ? top < hb + 8 : top < hb;
+  if (f !== folded) foldHeader(f);
 }), { passive: true });
 addEventListener('resize', measureHeader);
 if (document.fonts) document.fonts.ready.then(measureHeader);
