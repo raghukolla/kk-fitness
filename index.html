@@ -2002,10 +2002,17 @@ function foldHeader(f) {
   stopMorph(); // a morph still running: drop it and start from where things are
   const seg = $('#people'), mini = $('#mini');
   const from = (f ? seg : mini).getBoundingClientRect();
+  if (f) { clearTimeout(foldHeader.t); seg.style.transition = mini.style.transition = ''; } // folding swaps are instant
+  else {
+    // opening (pulling down): no flight. The big switch is already where it belongs on the page and comes down
+    // with the finger, so it just fades back in while the mini switch fades out.
+    seg.style.transition = 'opacity .22s ease'; mini.style.transition = 'opacity .16s ease';
+    clearTimeout(foldHeader.t);
+    foldHeader.t = setTimeout(() => { seg.style.transition = mini.style.transition = ''; }, 260);
+  }
   folded = f; document.body.classList.toggle('folded', f);
   document.querySelectorAll('.greet').forEach(g => g.remove()); // it was placed under the switch that just moved
-  buzz(6); // a light tap, like it docking
-  if (RM()) return;
+  if (RM() || !f) return;
   const arriving = f ? mini : seg, target = () => arriving.getBoundingClientRect();
   arriving.style.opacity = '0'; // the pill stands in for it until it lands
   // the pill looks like the big switch at one end and like the mini one at the other
