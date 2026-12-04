@@ -645,6 +645,22 @@
   .howto .yt { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; padding: 13px;
     border-radius: 14px; background: #ff0033; color: #fff; font-weight: 800; font-size: 15.5px; text-decoration: none; }
   .howto .yt svg { width: 22px; height: 22px; fill: #fff; stroke: none; }
+  .howto .hcue div { margin-top: 3px; }
+  .howto .hcue b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .howto ul.ing li::before { content: ""; left: 8px; top: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .howto .hsep { border: 0; border-top: 1px solid var(--line); margin: 22px 0 16px; }
+  .tag.cookbtn { border: 0; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .kitchen .rline small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .kitchen .rline.on small { text-decoration: none; }
+  .kitchen .who { font-style: normal; font-size: 11px; font-weight: 800; color: var(--accent); background: var(--accent-soft);
+    border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
+  .kitchen .gsec { display: block; padding: 12px 0 4px; font-size: 11.5px; font-weight: 800; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .07em; border-top: 1px solid var(--line); }
+  .kitchen .gsec:first-child { border-top: 0; padding-top: 4px; }
+  .kitchen button.gsec { width: 100%; text-align: left; background: none; border-left: 0; border-right: 0; border-bottom: 0;
+    display: flex; align-items: center; gap: 6px; padding-bottom: 10px; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: 13.5px; }
+  .kitchen button.gsec .chev { margin-left: auto; color: var(--muted); transition: transform .2s; display: grid; }
+  .kitchen button.gsec .chev.open { transform: rotate(180deg); }
   .howto .credit { margin-top: 10px; text-align: center; font-size: 11px; color: var(--muted); }
 
   /* meals: the eaten line fills down the timeline, "up next" gets a moving shine, protein ring turns gold */
@@ -799,7 +815,19 @@ if (LOCAL) {
     },
     streak: { Kaju: { prev: 2, today: false }, Kukkapilla: { prev: 2, today: false } }
   };
-  for (const p in mock.week) mock.week[p] = mock.week[p].map(([date, w, wd, m, me]) => ({ date, w, wd, m, me }));
+  const G = (n, section, item, qty, who, staple) => ({ id: 'G-20261204-' + n, order: n, section, item, qty, for: who || 'Both', bought: false, staple: !!staple });
+  mock.kitchen = { tomorrow: '2026-12-04',
+    cook: [{ id: 'P-20261203-5', order: 5, meal: 'Lunch', title: 'Rice, dal, chicken tikka, salad', mins: 35,
+      ingredients: '130 g rice\n80 g toor dal\n350 g chicken (Kaju)\nCucumber, tomato, onion, lemon',
+      steps: 'Rinse and soak the rice 15 min\nPressure-cook the dal: 3-4 whistles\nGrill the chicken 5-6 min a side\nChop the salad',
+      split: 'Rice: 2/3 Kaju, 1/3 Kukkapilla\nChicken: Kaju only', done: false }],
+    ahead: [{ id: 'P-20261204-1', order: 1, meal: 'Snack', title: 'Tonight: soak 90 g kala chana', mins: 2, ingredients: '', steps: 'Plenty of water, overnight.', split: '', done: false },
+      { id: 'P-20261204-2', order: 2, meal: 'Lunch', title: 'Tonight: marinate 350 g chicken', mins: 10, ingredients: '', steps: 'Thaw first if frozen.\nCurd, ginger-garlic, turmeric, chilli, salt. Fridge overnight.', split: '', done: true }],
+    groceries: [G(1, 'Meat & eggs', 'Boneless chicken breast', '350 g (needed tonight)'), G(2, 'Meat & eggs', 'Eggs', '10'),
+      G(3, 'Dairy', 'Curd', 'About 550 g'), G(4, 'Dairy', 'Paneer', '170 g'), G(5, 'Vegetables & fruit', 'Capsicum', '2'),
+      G(6, 'Vegetables & fruit', 'Onions', '4'), G(7, 'Vegetables & fruit', 'Banana', '1', 'Kaju'),
+      G(8, 'Grains, dals & flours', 'Basmati rice', '110 g', '', true), G(9, 'Spices & pantry', 'Chaat masala', '1 tsp', '', true)] };
+  for (const p in mock.week) mock.week[p] =mock.week[p].map(([date, w, wd, m, me]) => ({ date, w, wd, m, me }));
   const EQ = { 'bb-back-squat': 'Barbell', 'romanian-deadlift': 'Barbell or dumbbells', 'leg-press': 'Machine', 'leg-curl': 'Machine', plank: 'Bodyweight' };
   mock.workouts.forEach(w => (w.equipment = EQ[w.exId] || ''));
   const DM = { 'bb-back-squat': 'Barbell_Squat', 'romanian-deadlift': 'Romanian_Deadlift', 'leg-press': 'Leg_Press',
@@ -823,7 +851,7 @@ if (LOCAL) {
     checkPin: () => true,
     getDay: d => Object.assign({}, mock, { date: d || mock.date, day: d && d !== mock.date ? null : mock.day,
       workouts: d && d !== mock.date ? [] : mock.workouts, meals: d && d !== mock.date ? [] : mock.meals }),
-    saveWorkout: () => true, saveMeal: () => true,
+    saveWorkout: () => true, saveMeal: () => true, saveGrocery: () => true, savePrep: () => true,
     saveMany: ops => ops.map(o => (MOCK[o.fn](...o.args), { ok: true })),
     saveBodyWeight: (d, p, kg) => { mock.weights.push({ date: d, person: p, kg: +kg }); return true; }
   });
@@ -862,7 +890,10 @@ const IC = {
   chev: svg('M6 9l6 6 6-6'),
   info: svg('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 7.5v.5'),
   dumbbell: svg('M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11'),
-  play: svg('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.5v7l5.5-3.5z')
+  play: svg('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.5v7l5.5-3.5z'),
+  pot: svg('M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6zM2 11h2M20 11h2M9 7.5c0-1 1-1.5 1-2.5M14 7.5c0-1 1-1.5 1-2.5'),
+  cart: svg('M3 4h2.5l2.2 10.5h10.8L21 7.5H6.3M9.5 19.5h.01M17.5 19.5h.01'),
+  moon: svg('M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z')
 };
 
 function rawCall(fn, args) {
@@ -972,6 +1003,8 @@ function overlayQueue(d) {
   qGet().forEach(({ fn, args: a }) => {
     if (fn === 'saveWorkout') { const w = d.workouts.find(x => x.id === a[0]); if (w) Object.assign(w, { done: a[1], weight: a[2], notes: a[3] }); }
     if (fn === 'saveMeal') { const m = d.meals.find(x => x.id === a[0]); if (m) Object.assign(m, { eaten: a[1], notes: a[2] }); }
+    if (fn === 'saveGrocery' && d.kitchen) { const g = d.kitchen.groceries.find(x => x.id === a[0]); if (g) g.bought = a[1]; }
+    if (fn === 'savePrep' && d.kitchen) { const p = d.kitchen.ahead.find(x => x.id === a[0]); if (p) p.done = a[1]; }
     if (fn === 'saveBodyWeight') {
       const ex = d.weights.find(w => w.date === a[0] && w.person === a[1]);
       if (ex) ex.kg = +a[2]; else { d.weights.push({ date: a[0], person: a[1], kg: +a[2] }); d.weights.sort((x, y) => x.date < y.date ? -1 : 1); }
@@ -1381,7 +1414,7 @@ function restSecs(s) {
 
 function renderMeals() {
   const list = S.data.meals.filter(m => m.person === S.person);
-  if (!list.length) return `<div class="card empty">${IC.meal}<b>No meals planned</b>Nothing in the plan for ${esc(S.person)} on this day.</div>`;
+  if (!list.length) return `<div class="card empty">${IC.meal}<b>No meals planned</b>Nothing in the plan for ${esc(S.person)} on this day.</div>` + renderKitchen();
   const eaten = list.filter(m => m.eaten);
   const mac = [
     { k: 'protein', name: 'Protein', kc: 4, c: 'var(--accent)' },
@@ -1418,10 +1451,77 @@ function renderMeals() {
       <div><div class="mealtop">${IC[m.meal] || IC.meal}${esc(m.meal)}${m === next ? '<span class="upnext">Up next</span>' : ''}</div>
         <div class="title">${esc(m.dish)}</div>
         <div class="meta">${esc(m.portion)}</div>
-        <div class="tags"><span class="tag acc"><b style="color:inherit">${m.kcal}</b>&nbsp;kcal</span><span class="tag">P <b>${m.protein}</b></span><span class="tag">C <b>${m.carbs}</b></span><span class="tag">F <b>${m.fat}</b></span></div>
+        <div class="tags"><span class="tag acc"><b style="color:inherit">${m.kcal}</b>&nbsp;kcal</span><span class="tag">P <b>${m.protein}</b></span><span class="tag">C <b>${m.carbs}</b></span><span class="tag">F <b>${m.fat}</b></span>
+          ${cookFor(m.meal).length ? `<button class="tag cookbtn" data-cook="${esc(m.meal)}" aria-label="How to cook ${esc(m.meal)}">${IC.pot} Cook</button>` : ''}</div>
         <div class="inputs"><input type="text" placeholder="Notes (swaps, skipped, extra)" value="${esc(m.notes)}" data-f="notes"></div>
       </div></div></div>`;
-    }).join('') + '</div>';
+    }).join('') + '</div>' + renderKitchen();
+}
+
+/* ---------- kitchen: cooking cards, night-before prep, shopping list ---------- */
+// From the Prep and Groceries tabs (see Code.gs kitchen_). Shared by both people: one pot, one shop.
+// The day's page shows how to cook its meals, plus tomorrow's shopping and tonight's prep.
+const K = () => (S.data && S.data.kitchen) || { cook: [], ahead: [], groceries: [] };
+const cookFor = meal => K().cook.filter(c => String(c.meal).toLowerCase() === String(meal).toLowerCase());
+const lines = s => String(s || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
+const kOpen = (k, dflt) => k in S.open ? S.open[k] : dflt;
+function renderKitchen() {
+  const k = K();
+  if (!k.ahead.length && !k.groceries.length) return '';
+  const when = `${weekday(k.tomorrow).slice(0, 3)} ${dayMonth(k.tomorrow)}`;
+  let html = `<div class="sec"><h3>For tomorrow</h3><span>${esc(when)}</span></div>`;
+  if (k.ahead.length) {
+    const n = k.ahead.filter(p => p.done).length, all = n === k.ahead.length, key = 'ahead:' + k.tomorrow, open = kOpen(key, !all);
+    html += `<div class="card routine kitchen">
+      <button class="rhead" data-ktoggle="${key}" aria-expanded="${open}"><span class="ico ${all ? 'all' : ''}">${all ? IC.check : IC.moon}</span>
+        <span>Prep ahead<small>${all ? 'All done' : `${n} of ${k.ahead.length} done`}</small></span><span class="chev ${open ? 'open' : ''}">${IC.chev}</span></button>
+      ${open ? `<div class="rlines">${k.ahead.map(p => `<button class="rline ${p.done ? 'on' : ''}" data-ptick="${esc(p.id)}">
+        <i class="box">${p.done ? IC.check : ''}</i><span>${esc(p.title)}${lines(p.steps).length ? `<small>${lines(p.steps).map(esc).join('<br>')}</small>` : ''}</span></button>`).join('')}</div>` : ''}
+    </div>`;
+  }
+  if (k.groceries.length) {
+    const buy = k.groceries.filter(g => !g.staple), home = k.groceries.filter(g => g.staple);
+    const n = buy.filter(g => g.bought).length, all = n === buy.length, key = 'shop:' + k.tomorrow, open = kOpen(key, !all);
+    const item = g => `<button class="rline ${g.bought ? 'on' : ''}" data-gtick="${esc(g.id)}"><i class="box">${g.bought ? IC.check : ''}</i>
+        <span>${esc(g.item)}${g.for && g.for !== 'Both' ? ` <em class="who">${esc(g.for)}</em>` : ''}${g.qty ? `<small>${esc(g.qty)}</small>` : ''}</span></button>`;
+    const groups = arr => { const by = {}; arr.forEach(g => (by[g.section] = by[g.section] || []).push(g));
+      return Object.keys(by).map(s => `<div class="gsec">${esc(s)}</div>` + by[s].map(item).join('')).join(''); };
+    const hn = home.filter(g => g.bought).length, hk = 'home:' + k.tomorrow, hopen = kOpen(hk, false);
+    html += `<div class="card routine kitchen">
+      <button class="rhead" data-ktoggle="${key}" aria-expanded="${open}"><span class="ico ${all ? 'all' : ''}">${all ? IC.check : IC.cart}</span>
+        <span>Shopping list<small>${all ? 'All bought' : `${n} of ${buy.length} bought`}</small></span><span class="chev ${open ? 'open' : ''}">${IC.chev}</span></button>
+      ${open ? `<div class="rlines">${groups(buy)}
+        ${home.length ? `<button class="gsec ghome" data-ktoggle="${hk}" aria-expanded="${hopen}">Usually at home: check you have (${hn}/${home.length}) <span class="chev ${hopen ? 'open' : ''}">${IC.chev}</span></button>
+          ${hopen ? groups(home) : ''}` : ''}</div>` : ''}
+    </div>`;
+  }
+  return html;
+}
+function cookSheet(meal) {
+  const cards = cookFor(meal);
+  if (!cards.length) return;
+  const el = document.createElement('div');
+  el.id = 'sheet'; el.className = 'howto';
+  el.innerHTML = `<div class="sheetbg" data-close></div><div class="sheetcard" role="dialog" aria-modal="true" aria-label="How to cook ${esc(meal)}">
+    <div class="grab"></div>
+    ${cards.map((c, i) => `${i ? '<hr class="hsep">' : ''}
+      <div class="hhead"><h2>${esc(c.title)}</h2>${i ? '' : `<button class="x" data-close aria-label="Close">${svg('M7 7l10 10M17 7L7 17')}</button>`}</div>
+      <p class="meta hsub">${[meal, c.mins ? c.mins + ' min' : '', 'cook once for both'].filter(Boolean).map(esc).join(' · ')}</p>
+      ${lines(c.split).length ? `<div class="hcue"><b>Who gets what</b>${lines(c.split).map(s => `<div>${esc(s)}</div>`).join('')}</div>` : ''}
+      ${lines(c.ingredients).length ? `<h3>Ingredients</h3><ul class="ing">${lines(c.ingredients).map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+      ${lines(c.steps).length ? `<h3>Steps</h3><ol>${lines(c.steps).map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}`).join('')}
+  </div>`;
+  presentSheet(el);
+  el.querySelector('.x').focus({ preventScroll: true });
+}
+function kitchenTick(kind, id) {
+  const k = K(), it = (kind === 'g' ? k.groceries : k.ahead).find(x => x.id === id);
+  if (!it) return;
+  if (kind === 'g') { it.bought = !it.bought; if (it.bought) buzz(10);
+    enqueue('g:' + id, 'saveGrocery', [id, it.bought], 'Shopping: ' + it.item + ' · ' + dayMonth(k.tomorrow)); }
+  else { it.done = !it.done; if (it.done) buzz(10);
+    enqueue('p:' + id, 'savePrep', [id, it.done], 'Prep: ' + it.title + ' · ' + dayMonth(k.tomorrow)); }
+  cacheDay(); render();
 }
 
 /* ---------- charts ---------- */
@@ -1722,6 +1822,14 @@ $('#main').addEventListener('click', async e => {
     if (t.size === routineLines(kind).length) delete S.open[rKey(kind)]; // all done: let it fold away
     render(); return;
   }
+  const cookB = e.target.closest('[data-cook]');
+  if (cookB) { cookSheet(cookB.dataset.cook); return; }
+  const kt = e.target.closest('[data-ktoggle]');
+  if (kt) { const key = kt.dataset.ktoggle; S.open[key] = kt.getAttribute('aria-expanded') !== 'true'; render(); return; }
+  const gt = e.target.closest('[data-gtick]');
+  if (gt) { kitchenTick('g', gt.dataset.gtick); return; }
+  const pt = e.target.closest('[data-ptick]');
+  if (pt) { kitchenTick('p', pt.dataset.ptick); return; }
   const howB = e.target.closest('[data-howto]');
   if (howB) { const id = rowOf(howB).dataset.id; howTo(S.data.workouts.find(w => w.id === id)); return; }
   const rest = e.target.closest('[data-rest]');
