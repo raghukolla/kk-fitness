@@ -609,7 +609,8 @@
   .howto .hhead { display: flex; align-items: flex-start; gap: 10px; }
   .howto h2 { margin: 0 !important; font-size: 21px !important; flex: 1; }
   .howto .x { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--field); color: var(--muted);
-    font-size: 20px; line-height: 1; flex: none; padding: 0; }
+    flex: none; padding: 0; display: grid; place-items: center; }
+  .howto .x svg { width: 18px; height: 18px; margin: 0; }
   .howto .hsub { margin: 2px 0 12px; }
   .demo { position: relative; border-radius: 18px; overflow: hidden; background: #fff; aspect-ratio: 3 / 2; margin-bottom: 8px; }
   .demo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -1939,13 +1940,31 @@ function workoutSummary() {
     <div class="sumgrid">${vol ? cell(Math.round(vol), 'kg lifted (approx.)') : ''}${cell(mine.length, 'exercises')}${cell(sets, 'sets')}${cell(bests.length, bests.length === 1 ? 'new best' : 'new bests')}</div>
     ${bests.length ? `<p class="bestlist">★ ${bests.map(esc).join(' · ')}</p>` : ''}
     <button class="btn" data-close>Nice!</button></div>`;
-  document.querySelectorAll('#sheet').forEach(x => x.remove());
-  document.body.appendChild(el);
+  presentSheet(el);
   el.querySelectorAll('[data-n]').forEach(n => RM() ? 0 : setTimeout(() => countUp(n), 350));
-  el.addEventListener('click', e => {
-    if (!e.target.closest('[data-close]')) return;
+}
+
+// Shows a bottom sheet (#sheet). It adds a history entry, so the phone's back gesture/button closes the sheet
+// instead of leaving the app. Closes on [data-close] taps, Escape and back.
+let sheetOpen = null; // close function of the sheet on screen
+function presentSheet(el) {
+  if (sheetOpen) sheetOpen(true, true);
+  document.body.appendChild(el);
+  let done = false;
+  const close = (viaBack, instant) => {
+    if (done) return; done = true; sheetOpen = null;
+    window.removeEventListener('popstate', onPop); document.removeEventListener('keydown', onKey);
+    if (!viaBack && history.state && history.state.kkSheet) history.back(); // drop the entry we added
+    if (instant) { el.remove(); return; }
     el.classList.add('out'); setTimeout(() => el.remove(), 320);
-  });
+  };
+  const onPop = () => close(true);
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  if (!(history.state && history.state.kkSheet)) history.pushState({ kkSheet: 1 }, '');
+  window.addEventListener('popstate', onPop);
+  document.addEventListener('keydown', onKey);
+  el.addEventListener('click', e => { if (e.target.closest('[data-close]')) close(); });
+  sheetOpen = close;
 }
 
 // "How to" sheet: start/finish photos crossfading as a loop (free-exercise-db, public domain), form guide, YouTube link.
@@ -1971,7 +1990,7 @@ function howTo(w) {
   el.id = 'sheet'; el.className = 'howto';
   el.innerHTML = `<div class="sheetbg" data-close></div><div class="sheetcard" role="dialog" aria-modal="true" aria-label="How to do ${esc(w.exercise)}">
     <div class="grab"></div>
-    <div class="hhead"><h2>${esc(w.exercise)}</h2><button class="x" data-close aria-label="Close">×</button></div>
+    <div class="hhead"><h2>${esc(w.exercise)}</h2><button class="x" data-close aria-label="Close">${svg('M7 7l10 10M17 7L7 17')}</button></div>
     <p class="meta hsub">${[w.equipment, setsLabel(w)].filter(Boolean).map(esc).join(' · ')}</p>
     ${demos}
     ${w.tip ? `<div class="hcue"><b>Key cue:</b> ${esc(w.tip)}</div>` : ''}
@@ -1982,12 +2001,7 @@ function howTo(w) {
     ${g.breathing ? `<h3>Breathing</h3><p class="t">${esc(g.breathing)}</p>` : ''}
     <a class="yt" href="${esc(yt)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg>Watch on YouTube</a>
     ${ids.length ? '<div class="credit">Photos: free-exercise-db (public domain)</div>' : ''}</div>`;
-  document.querySelectorAll('#sheet').forEach(x => x.remove());
-  document.body.appendChild(el);
-  const close = () => { el.classList.add('out'); document.removeEventListener('keydown', onKey); setTimeout(() => el.remove(), 320); };
-  const onKey = e => { if (e.key === 'Escape') close(); };
-  document.addEventListener('keydown', onKey);
-  el.addEventListener('click', e => { if (e.target.closest('[data-close]')) close(); });
+  presentSheet(el);
   el.querySelector('.x').focus({ preventScroll: true });
 }
 
