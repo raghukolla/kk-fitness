@@ -159,8 +159,8 @@
   .tabbar button { flex: 1; max-width: 200px; border: 0; background: transparent; color: var(--muted);
                    display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 4px;
                    font-size: 11.5px; font-weight: 700; border-radius: 16px; transition: color .2s; }
-  .tabbar button .ic { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 999px;
-                       transition: background .25s; }
+  .tabbar button .ic { display: grid; place-items: center; width: 62px; height: 34px; border-radius: 999px;
+                       transition: background .25s, color .25s; }
   .tabbar button.on { color: var(--accent); }
   .tabbar button.on .ic { background: var(--accent-soft); }
 
@@ -658,6 +658,10 @@
   .tabbar button.on .ic { background: transparent; }
   #tpill { position: absolute; left: 0; z-index: -1; border-radius: 999px; background: var(--accent-soft);
            transition: transform .5s cubic-bezier(.3,1.45,.5,1), background .3s; }
+  /* the chosen tab: a solid gradient pill with a soft glow, white icon, bolder label in the person's colour */
+  #tpill { background: linear-gradient(135deg, var(--g1), var(--g2)); box-shadow: 0 6px 16px -5px var(--g1); }
+  .tabbar button.on .ic { color: #fff; }
+  .tabbar button.on { font-weight: 800; }
   .tabbar .ic.wiggle svg { animation: wiggle .55s ease-in-out; }
   @keyframes wiggle { 0%, 100% { transform: none; } 20% { transform: rotate(-14deg) scale(1.2); } 45% { transform: rotate(10deg) scale(1.15); }
                       70% { transform: rotate(-5deg) scale(1.05); } }
