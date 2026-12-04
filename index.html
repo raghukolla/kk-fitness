@@ -1081,7 +1081,6 @@ function render(animate) {
   $('#todayBtn').hidden = D.date === D.today;
   applyPerson();
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
-  placeTabPill();
 
   let html;
   if (S.tab === 'workout') html = renderWorkoutHead() + renderWorkout();
@@ -1100,6 +1099,7 @@ function render(animate) {
   // keep the header's drifting gradient smooth across redraws
   m.querySelectorAll('.hero').forEach(h => h.style.setProperty('--t', -(Date.now() / 1000 % 28).toFixed(2) + 's'));
   if (animate) fxOpen(m);
+  placeTabPill(); // after the content is in: it can add a scrollbar that narrows the tab bar
   requestAnimationFrame(foldUpdate); // the page height may have changed
   if (!animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
     m.querySelectorAll('[data-id]').forEach(el => {
@@ -1966,7 +1966,10 @@ function placeTabPill() {
   pill.style.top = (r.top - nr.top) + 'px'; pill.style.width = r.width + 'px'; pill.style.height = r.height + 'px';
   if (!pillPlaced) { void pill.offsetWidth; pill.style.transition = ''; pillPlaced = true; }
 }
-addEventListener('resize', () => { pillPlaced = false; placeTabPill(); });
+// whenever the tab bar changes size (window resize, a scrollbar appearing, fonts loading), put the pill back
+// under the chosen tab at once, without the slide
+if ('ResizeObserver' in window) new ResizeObserver(() => { pillPlaced = false; placeTabPill(); }).observe($('#tabs'));
+else addEventListener('resize', () => { pillPlaced = false; placeTabPill(); });
 
 /* ---------- navigation ---------- */
 $('#people').addEventListener('click', e => {
