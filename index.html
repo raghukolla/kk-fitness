@@ -1933,13 +1933,13 @@ function switchPerson(p) {
   const mini = foldP >= 1, seg = mini ? $('#mini') : $('#people');
   seg.classList.remove('goo'); void seg.offsetWidth; seg.classList.add('goo');
   // the old cards slip out toward the side the pill left from
-  const m = $('#main');
-  m.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${toRight ? -44 : 44}px)`, opacity: 0 }],
-    { duration: 160, easing: 'ease-in' }).onfinish = () => {
-    S.enter = toRight ? 'from-right' : 'from-left';
-    render(true);
-    switching = false;
-  };
+  // (each card moves, not the page block: the block clips them at the screen edge, so the page never gets wider
+  // than the screen, which on a phone would zoom out and nudge the tab bar)
+  const m = $('#main'), out = [...m.children].map(c =>
+    c.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${toRight ? -44 : 44}px)`, opacity: 0 }],
+      { duration: 160, easing: 'ease-in', fill: 'forwards' }));
+  const next = () => { S.enter = toRight ? 'from-right' : 'from-left'; render(true); switching = false; };
+  if (out.length) out[0].onfinish = next; else next();
   // hearts from the new avatar, then the greeting under it
   const btn = seg.querySelector(`[data-p="${p}"]`), av = mini ? btn : btn.querySelector('.av');
   setTimeout(() => {
