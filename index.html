@@ -605,6 +605,7 @@
   #sheet.howto .sheetcard { text-align: left; max-height: 92vh; overflow-y: auto; overscroll-behavior: contain;
     padding-top: 14px; animation-name: sheetup2; animation-duration: .45s; animation-timing-function: cubic-bezier(.2,1.1,.4,1); }
   @keyframes sheetup2 { from { transform: translateY(100%); } to { transform: none; } }
+  #sheet.howto.out .sheetcard { animation: sheetdown .3s cubic-bezier(.4,0,1,1) forwards; }
   .howto .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
   .howto .hhead { display: flex; align-items: flex-start; gap: 10px; }
   .howto h2 { margin: 0 !important; font-size: 21px !important; flex: 1; }
