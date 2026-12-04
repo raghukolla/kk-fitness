@@ -1983,7 +1983,7 @@ $('#mini').addEventListener('click', e => {
 // scrolled is halfway shrunk; nothing starts on its own. Its names and letter circles fade in the first half.
 // When fully shrunk it hands over to the real mini switch in the header (they look the same). If you let go
 // halfway, it settles to whichever end is nearer.
-const FOLD_RANGE = 56;
+const FOLD_RANGE = 110; // px of scroll from full switch to docked (was 56: felt too fast)
 let foldP = 0, folded = false, touching = false, settleT = 0;
 function measureHeader() { document.body.style.setProperty('--hh', $('header').offsetHeight + 'px'); }
 const clamp01 = v => Math.max(0, Math.min(1, v));
@@ -1998,9 +1998,14 @@ function foldUpdate() {
   if (p === 0) { seg.style.transform = seg.style.width = seg.style.height = ''; seg.style.setProperty('--c', '0'); }
   else {
     const sr = slot.getBoundingClientRect(), mr = mini.getBoundingClientRect();
-    seg.style.transform = `translate(${(e * (mr.left - sr.left)).toFixed(2)}px, ${(e * (mr.top - sr.top)).toFixed(2)}px)`;
+    const h = sr.height + (mr.height - sr.height) * e;
+    // vertically: follow the page up toward the mini switch, but once the page has carried it level with the
+    // mini switch, stay on that line (never rise above it and drop back)
+    const D = (mr.top + mr.height / 2) - (sr.top + sr.height / 2), dyc = D > 0 ? D : e * D;
+    const dy = sr.height / 2 + dyc - h / 2;
+    seg.style.transform = `translate(${(e * (mr.left - sr.left)).toFixed(2)}px, ${dy.toFixed(2)}px)`;
     seg.style.width = (sr.width + (mr.width - sr.width) * e).toFixed(2) + 'px';
-    seg.style.height = (sr.height + (mr.height - sr.height) * e).toFixed(2) + 'px';
+    seg.style.height = h.toFixed(2) + 'px';
     seg.style.setProperty('--c', clamp01(p / .5).toFixed(3));
   }
   const docked = p >= 1;
