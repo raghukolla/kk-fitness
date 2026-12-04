@@ -1471,7 +1471,7 @@ function renderKitchen() {
   const when = `${weekday(k.tomorrow).slice(0, 3)} ${dayMonth(k.tomorrow)}`;
   let html = `<div class="sec"><h3>For tomorrow</h3><span>${esc(when)}</span></div>`;
   if (k.ahead.length) {
-    const n = k.ahead.filter(p => p.done).length, all = n === k.ahead.length, key = 'ahead:' + k.tomorrow, open = kOpen(key, !all);
+    const n = k.ahead.filter(p => p.done).length, all = n === k.ahead.length, key = 'ahead:' + k.tomorrow, open = kOpen(key, false);
     html += `<div class="card routine kitchen">
       <button class="rhead" data-ktoggle="${key}" aria-expanded="${open}"><span class="ico ${all ? 'all' : ''}">${all ? IC.check : IC.moon}</span>
         <span>Prep ahead<small>${all ? 'All done' : `${n} of ${k.ahead.length} done`}</small></span><span class="chev ${open ? 'open' : ''}">${IC.chev}</span></button>
@@ -1481,7 +1481,7 @@ function renderKitchen() {
   }
   if (k.groceries.length) {
     const buy = k.groceries.filter(g => !g.staple), home = k.groceries.filter(g => g.staple);
-    const n = buy.filter(g => g.bought).length, all = n === buy.length, key = 'shop:' + k.tomorrow, open = kOpen(key, !all);
+    const n = buy.filter(g => g.bought).length, all = n === buy.length, key = 'shop:' + k.tomorrow, open = kOpen(key, false);
     const item = g => `<button class="rline ${g.bought ? 'on' : ''}" data-gtick="${esc(g.id)}"><i class="box">${g.bought ? IC.check : ''}</i>
         <span>${esc(g.item)}${g.for && g.for !== 'Both' ? ` <em class="who">${esc(g.for)}</em>` : ''}${g.qty ? `<small>${esc(g.qty)}</small>` : ''}</span></button>`;
     const groups = arr => { const by = {}; arr.forEach(g => (by[g.section] = by[g.section] || []).push(g));
