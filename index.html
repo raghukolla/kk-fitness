@@ -601,6 +601,50 @@
   @keyframes fadein { from { opacity: 0; } }
   @keyframes fadeout { to { opacity: 0; } }
 
+  /* "How to" sheet: looping start/finish photos + form guide */
+  #sheet.howto .sheetcard { text-align: left; max-height: 92vh; overflow-y: auto; overscroll-behavior: contain;
+    padding-top: 14px; animation-name: sheetup2; animation-duration: .45s; animation-timing-function: cubic-bezier(.2,1.1,.4,1); }
+  @keyframes sheetup2 { from { transform: translateY(100%); } to { transform: none; } }
+  .howto .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
+  .howto .hhead { display: flex; align-items: flex-start; gap: 10px; }
+  .howto h2 { margin: 0 !important; font-size: 21px !important; flex: 1; }
+  .howto .x { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--field); color: var(--muted);
+    font-size: 20px; line-height: 1; flex: none; padding: 0; }
+  .howto .hsub { margin: 2px 0 12px; }
+  .demo { position: relative; border-radius: 18px; overflow: hidden; background: #fff; aspect-ratio: 3 / 2; margin-bottom: 8px; }
+  .demo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .demo img.b { animation: demoflip 2.6s ease-in-out infinite; }
+  @keyframes demoflip { 0%, 38% { opacity: 0; } 50%, 88% { opacity: 1; } 100% { opacity: 0; } }
+  .demo .ph { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 6px; }
+  .demo .ph span { background: rgba(0,0,0,.55); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .05em;
+    text-transform: uppercase; border-radius: 999px; padding: 3px 9px; }
+  .demo .ph .p1 { animation: demolbl 2.6s ease-in-out infinite reverse; }
+  .demo .ph .p2 { animation: demolbl 2.6s ease-in-out infinite; }
+  @keyframes demolbl { 0%, 38% { opacity: .35; } 50%, 88% { opacity: 1; } 100% { opacity: .35; } }
+  .demo .dname { position: absolute; left: 10px; top: 10px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px;
+    font-weight: 700; border-radius: 999px; padding: 3px 10px; }
+  .demo.still { aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--line); }
+  .demo.still img { position: static; aspect-ratio: 3 / 2; }
+  .demo.still img.b { animation: none; }
+  .demo.still .ph { display: none; }
+  .demo.missing { display: none; }
+  .hcue { margin: 6px 0 4px; padding: 10px 12px; border-radius: 14px; background: var(--accent-soft); color: var(--ink); font-size: 14.5px; line-height: 1.45; }
+  .hcue b { color: var(--accent); }
+  .hmus { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
+  .howto h3 { margin: 16px 0 6px; font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
+  .howto p.t { margin: 0; font-size: 15px; line-height: 1.5; }
+  .howto ol, .howto ul { margin: 0; padding: 0; list-style: none; }
+  .howto ol { counter-reset: st; }
+  .howto ol li { counter-increment: st; position: relative; padding: 6px 0 6px 34px; font-size: 15px; line-height: 1.45; }
+  .howto ol li::before { content: counter(st); position: absolute; left: 0; top: 5px; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 800; display: grid; place-items: center; }
+  .howto ul li { position: relative; padding: 5px 0 5px 28px; font-size: 15px; line-height: 1.45; }
+  .howto ul li::before { content: "✕"; position: absolute; left: 4px; top: 5px; color: #e5484d; font-weight: 800; }
+  .howto .yt { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; padding: 13px;
+    border-radius: 14px; background: #ff0033; color: #fff; font-weight: 800; font-size: 15.5px; text-decoration: none; }
+  .howto .yt svg { width: 22px; height: 22px; fill: #fff; stroke: none; }
+  .howto .credit { margin-top: 10px; text-align: center; font-size: 11px; color: var(--muted); }
+
   /* meals: the eaten line fills down the timeline, "up next" gets a moving shine, protein ring turns gold */
   .tl.fillnow::before { animation: linefill .7s ease-out both; transform-origin: top; }
   @keyframes linefill { from { transform: scaleY(0); } to { transform: none; } }
@@ -756,6 +800,13 @@ if (LOCAL) {
   for (const p in mock.week) mock.week[p] = mock.week[p].map(([date, w, wd, m, me]) => ({ date, w, wd, m, me }));
   const EQ = { 'bb-back-squat': 'Barbell', 'romanian-deadlift': 'Barbell or dumbbells', 'leg-press': 'Machine', 'leg-curl': 'Machine', plank: 'Bodyweight' };
   mock.workouts.forEach(w => (w.equipment = EQ[w.exId] || ''));
+  const DM = { 'bb-back-squat': 'Barbell_Squat', 'romanian-deadlift': 'Romanian_Deadlift', 'leg-press': 'Leg_Press',
+    'leg-curl': 'Lying_Leg_Curls', plank: 'Plank' };
+  mock.workouts.forEach(w => (w.guide = { demo: DM[w.exId] || '', muscles: 'Quads, glutes, hamstrings, core',
+    setup: 'Bar on the upper back, feet about shoulder width, toes out slightly.',
+    steps: 'Big breath and brace\nPush the hips back and bend the knees\nGo as deep as you can with a flat back\nDrive up through the whole foot',
+    mistakes: 'Knees caving inward\nHeels lifting', breathing: 'Breathe in and brace at the top, breathe out near the top.', video: '' }));
+  mock.workouts[5].guide.demo = 'Goblet_Squat,Hammer_Curls';
   const H = (id, name, arr) => ({ id, name, pts: arr.map(([date, kg]) => ({ date, kg })) });
   mock.history = {
     Kaju: [H('leg-press', 'Leg press', [['2026-11-14', 100], ['2026-11-18', 105], ['2026-11-21', 110], ['2026-11-25', 115], ['2026-11-28', 120]]),
@@ -781,7 +832,6 @@ const S = {
   person: localStorage.getItem('kk-person') || 'Kaju',
   tab: ({ weight: 'progress' })[localStorage.getItem('kk-tab')] || localStorage.getItem('kk-tab') || 'workout',
   data: null,
-  tips: new Set(),  // exercises whose form tips are open
   open: {},         // warm-up / cool-down cards opened or closed by hand
   ex: {},           // exercise cards opened (true) or closed (false) by hand; otherwise only "up next" is open
   notes: new Set(), // exercises whose notes box was opened with "+ Add note"
@@ -809,7 +859,8 @@ const IC = {
   cool: svg('M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7'),
   chev: svg('M6 9l6 6 6-6'),
   info: svg('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 7.5v.5'),
-  dumbbell: svg('M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11')
+  dumbbell: svg('M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11'),
+  play: svg('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.5v7l5.5-3.5z')
 };
 
 function rawCall(fn, args) {
@@ -1285,8 +1336,7 @@ function renderExercise(w, n, next) {
         ${isBest(w) ? '<span class="tag best">★ New best</span>' : ''}
         ${restOf(w) ? `<button class="tag" data-rest="${restOf(w)}" aria-label="Start rest timer">${IC.timer} rest ${esc(w.rest || fmtRest(restOf(w)))}</button>` : ''}
         ${w.last ? `<button class="tag acc" data-fill aria-label="Use last weight">${IC.redo} Last: ${esc(w.last.weight)} kg · ${esc(dayMonth(w.last.date))}${w.last.notes ? ' · ' + esc(w.last.notes) : ''}</button>` : ''}
-        ${w.tip ? `<button class="tag" data-tip aria-expanded="${S.tips.has(w.id)}">${IC.info} Tips</button>` : ''}</div>
-      ${w.tip && S.tips.has(w.id) ? `<div class="extip"><b>Form:</b> ${esc(w.tip)}</div>` : ''}
+        <button class="tag acc" data-howto aria-label="How to do ${esc(w.exercise)}">${IC.play} How to</button></div>
       ${ns ? `<div class="sets"><span class="slbl">Sets</span>${Array.from({ length: ns }, (_, i) =>
         `<button class="sdot ${i < cnt ? 'on' : ''}" data-set="${i}" aria-label="Set ${i + 1}${i < cnt ? ' done' : ''}">${i < cnt ? IC.check : i + 1}</button>`).join('')}
         <span class="scount">${cnt}/${ns}</span></div>` : ''}
@@ -1670,8 +1720,8 @@ $('#main').addEventListener('click', async e => {
     if (t.size === routineLines(kind).length) delete S.open[rKey(kind)]; // all done: let it fold away
     render(); return;
   }
-  const tipB = e.target.closest('[data-tip]');
-  if (tipB) { const id = rowOf(tipB).dataset.id; S.tips.has(id) ? S.tips.delete(id) : S.tips.add(id); render(); return; }
+  const howB = e.target.closest('[data-howto]');
+  if (howB) { const id = rowOf(howB).dataset.id; howTo(S.data.workouts.find(w => w.id === id)); return; }
   const rest = e.target.closest('[data-rest]');
   if (rest) { startRest(+rest.dataset.rest); return; }
   if (e.target.id === 'saveKg') {
@@ -1896,6 +1946,49 @@ function workoutSummary() {
     if (!e.target.closest('[data-close]')) return;
     el.classList.add('out'); setTimeout(() => el.remove(), 320);
   });
+}
+
+// "How to" sheet: start/finish photos crossfading as a loop (free-exercise-db, public domain), form guide, YouTube link.
+// Photos are bundled with the site under demo/<id>/; one the site doesn't have yet loads from the library on GitHub.
+const DEMO_CDN = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+function demoImgErr(img) {
+  if (img.dataset.cdn) { img.closest('.demo').classList.add('missing'); return; }
+  img.dataset.cdn = '1'; img.src = DEMO_CDN + img.dataset.id + '/' + img.dataset.n + '.jpg';
+}
+function howTo(w) {
+  if (!w) return;
+  const g = w.guide || {}, lines = s => String(s || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const ids = String(g.demo || '').split(',').map(x => x.trim()).filter(x => /^[\w.-]+$/.test(x));
+  const img = (id, n, cls) => `<img class="${cls}" src="demo/${esc(id)}/${n}.jpg" data-id="${esc(id)}" data-n="${n}"
+      alt="${n ? 'Finish' : 'Start'} position" loading="eager" onerror="demoImgErr(this)">`;
+  const demos = ids.map(id => `<div class="demo ${RM() ? 'still' : ''}">${img(id, 0, 'a')}${img(id, 1, 'b')}
+      ${ids.length > 1 ? `<span class="dname">${esc(id.replace(/_/g, ' ').replace(/ - .*/, ''))}</span>` : ''}
+      <span class="ph"><span class="p1">Start</span><span class="p2">Finish</span></span></div>`).join('');
+  const steps = lines(g.steps), mistakes = lines(g.mistakes);
+  const yt = g.video && /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(g.video) ? g.video
+    : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(w.exercise + ' proper form');
+  const el = document.createElement('div');
+  el.id = 'sheet'; el.className = 'howto';
+  el.innerHTML = `<div class="sheetbg" data-close></div><div class="sheetcard" role="dialog" aria-modal="true" aria-label="How to do ${esc(w.exercise)}">
+    <div class="grab"></div>
+    <div class="hhead"><h2>${esc(w.exercise)}</h2><button class="x" data-close aria-label="Close">×</button></div>
+    <p class="meta hsub">${[w.equipment, setsLabel(w)].filter(Boolean).map(esc).join(' · ')}</p>
+    ${demos}
+    ${w.tip ? `<div class="hcue"><b>Key cue:</b> ${esc(w.tip)}</div>` : ''}
+    ${g.muscles ? `<div class="hmus">${g.muscles.split(/,\s*/).filter(Boolean).map(m => `<span class="tag">${esc(m[0].toUpperCase() + m.slice(1))}</span>`).join('')}</div>` : ''}
+    ${g.setup ? `<h3>Setup</h3><p class="t">${esc(g.setup)}</p>` : ''}
+    ${steps.length ? `<h3>How to do it</h3><ol>${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
+    ${mistakes.length ? `<h3>Avoid</h3><ul>${mistakes.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+    ${g.breathing ? `<h3>Breathing</h3><p class="t">${esc(g.breathing)}</p>` : ''}
+    <a class="yt" href="${esc(yt)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg>Watch on YouTube</a>
+    ${ids.length ? '<div class="credit">Photos: free-exercise-db (public domain)</div>' : ''}</div>`;
+  document.querySelectorAll('#sheet').forEach(x => x.remove());
+  document.body.appendChild(el);
+  const close = () => { el.classList.add('out'); document.removeEventListener('keydown', onKey); setTimeout(() => el.remove(), 320); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  el.addEventListener('click', e => { if (e.target.closest('[data-close]')) close(); });
+  el.querySelector('.x').focus({ preventScroll: true });
 }
 
 // Streak milestones (3, 7, 14 ... days): fire banner with embers, once per milestone
