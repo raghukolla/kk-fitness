@@ -131,6 +131,12 @@
   .rline .box svg.i { width: 14px; height: 14px; stroke-width: 3; }
   .rline.on .box { background: var(--accent); border-color: var(--accent); }
   .rline.on span { color: var(--muted); text-decoration: line-through; }
+  .rrow { display: flex; align-items: center; border-top: 1px solid var(--line); }
+  .rrow .rline { border-top: 0; flex: 1; }
+  .rhow { flex: none; display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 999px; margin-left: 6px;
+          padding: 6px 10px; background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 700; }
+  .rhow svg.i { width: 15px; height: 15px; }
+  .howto h2.mv { font-size: 18px !important; margin: 4px 0 8px !important; }
   .extip { margin-top: 8px; padding: 9px 12px; border-radius: 12px; background: var(--field); color: var(--muted);
            font-size: 13px; line-height: 1.45; }
   .extip b { color: var(--ink); }
@@ -837,6 +843,7 @@ if (LOCAL) {
     steps: 'Big breath and brace\nPush the hips back and bend the knees\nGo as deep as you can with a flat back\nDrive up through the whole foot',
     mistakes: 'Knees caving inward\nHeels lifting', breathing: 'Breathe in and brace at the top, breathe out near the top.', video: '' }));
   mock.workouts[5].guide.demo = 'Goblet_Squat,Hammer_Curls';
+  mock.moves = [{"id": "wu-bodyweight-squat", "name": "Bodyweight squat", "equipment": "Bodyweight", "tip": "Sit back and down, heels flat, knees in line with the toes.", "guide": {"muscles": "Quads, glutes", "setup": "Feet shoulder width, toes turned out slightly, arms forward for balance.", "steps": "Push the hips back and bend the knees\nGo as low as is comfortable with the heels flat and chest up\nStand up through the whole foot\nMove smoothly: 10 easy reps", "mistakes": "Heels lifting\nKnees caving in\nRounding the back", "breathing": "Breathe in on the way down, breathe out as you stand.", "demo": "Bodyweight_Squat", "video": ""}}, {"id": "wu-hip-hinge", "name": "Hip hinge", "equipment": "Bodyweight", "tip": "Push the hips straight back as if closing a car door with your bum; back stays flat.", "guide": {"muscles": "Hamstrings, glutes, lower back", "setup": "Stand tall, feet hip width, knees soft, hands on the hips.", "steps": "Push the hips straight back and let the chest tip forward\nKeep the back flat and the knees only slightly bent\nStop when you feel a stretch in the back of the thighs\nSqueeze the glutes to stand tall", "mistakes": "Rounding the back\nBending the knees into a squat\nLooking up and cranking the neck", "breathing": "Breathe in as you hinge, breathe out as you stand.", "demo": "", "video": ""}}, {"id": "wu-leg-swing", "name": "Leg swing", "equipment": "Bodyweight", "tip": "Hold on to something and swing loosely, a little higher each time; 10 each leg.", "guide": {"muscles": "Hamstrings, hip flexors, glutes", "setup": "Stand side-on to a wall or rack and hold it with one hand. Stand tall on the leg nearest the wall.", "steps": "Swing the outside leg forward and back like a pendulum\nStart small and let each swing go a little higher\nKeep the upper body upright\nDo 10, then turn around for the other leg", "mistakes": "Kicking hard or fast\nRocking the upper body\nSwinging into pain", "breathing": "Breathe normally.", "demo": "", "video": ""}}, {"id": "wu-ramp-up-set", "name": "Ramp-up set", "equipment": "Same as your first lift", "tip": "A few light sets before your first lift: practise the move without tiring yourself.", "guide": {"muscles": "The muscles of your first lift", "setup": "Set up the first exercise of the day with a light weight (the empty bar or light dumbbells).", "steps": "Set 1: empty bar or very light, 8 reps\nSet 2: about half your working weight, 5 reps\nSet 3: about three-quarters, 3 reps\nRest about 1 min after each, then start your real sets\nThey don't count as working sets, so don't tick them in the app", "mistakes": "Doing so many reps that you get tired\nJumping straight to the working weight\nSkipping them on heavy days", "breathing": "Same as the lift itself.", "demo": "", "video": ""}}, {"id": "wu-bike", "name": "Bike", "equipment": "Exercise bike", "tip": "Easy pace and light resistance: you should still be able to chat.", "guide": {"muscles": "Legs, heart and lungs", "setup": "Set the seat so the knee is slightly bent at the bottom of each pedal stroke. Light resistance.", "steps": "Pedal at an easy, steady pace for 5 min\nAdd a little resistance in the last 2 min if you feel stiff\nFinish warm and slightly out of breath, not tired", "mistakes": "Seat too low (strains the knees)\nGoing hard: it's a warm-up", "breathing": "Breathe naturally.", "demo": "Recumbent_Bike", "video": ""}}, {"id": "cd-easy-walk", "name": "Easy walk", "equipment": "Treadmill or floor", "tip": "Slow and flat: let the heart rate and breathing come down.", "guide": {"muscles": "Whole body", "setup": "Treadmill flat (incline 0) at a slow pace, or walk around the gym.", "steps": "Walk at an easy pace for 5 min\nLet your breathing return to normal\nShake out the arms and legs as you go", "mistakes": "Stopping dead right after the last hard set\nLeaving the incline up", "breathing": "Slow, deep breaths.", "demo": "Walking_Treadmill", "video": ""}}, {"id": "cd-standing-hamstring-stretch", "name": "Standing hamstring stretch", "equipment": "Low bench or step", "tip": "Heel on a low step, leg straight; hinge from the hips with a flat back.", "guide": {"muscles": "Hamstrings, calves", "setup": "Stand facing a low bench or step. Put one heel on it with the leg straight and toes up. Standing knee soft.", "steps": "Keep the back flat and hinge forward from the hips\nReach the hands toward the shin until you feel the back of the thigh\nHold 30 s, then switch", "mistakes": "Rounding the back to reach the toes\nLocking the standing knee\nUsing a step that's too high", "breathing": "Breathe out and ease a little deeper.", "demo": "", "video": ""}}, {"id": "cd-kneeling-hip-flexor-stretch", "name": "Kneeling hip flexor stretch", "equipment": "Mat or pad", "tip": "Tuck the tailbone and squeeze the back glute before you lean forward.", "guide": {"muscles": "Hip flexors, quads", "setup": "Kneel on one knee on a mat or pad, the other foot flat in front, both knees at 90 degrees.", "steps": "Tuck the tailbone under and squeeze the glute of the kneeling leg\nShift the hips gently forward until the front of the hip stretches\nReach the same-side arm up for a bit more\nHold 30 s, then switch", "mistakes": "Arching the lower back\nFront knee going far past the toes\nKneeling on a hard floor", "breathing": "Slow breaths; relax a little further with each breath out.", "demo": "Kneeling_Hip_Flexor", "video": ""}}, {"id": "cd-calf-stretch", "name": "Calf stretch", "equipment": "Wall", "tip": "Back leg straight with the heel down; lean into the wall.", "guide": {"muscles": "Calves", "setup": "Face a wall with hands on it at chest height. Step one foot back, toes pointing forward.", "steps": "Keep the back leg straight and the heel on the floor\nBend the front knee and lean into the wall\nHold 30 s\nThen bend the back knee slightly for 10 s to reach lower in the calf\nSwitch legs", "mistakes": "Back heel lifting\nBack toes turned out", "breathing": "Slow breaths; relax a little further with each breath out.", "demo": "Calf_Stretch_Hands_Against_Wall", "video": ""}}];
   const H = (id, name, arr) => ({ id, name, pts: arr.map(([date, kg]) => ({ date, kg })) });
   mock.history = {
     Kaju: [H('leg-press', 'Leg press', [['2026-11-14', 100], ['2026-11-18', 105], ['2026-11-21', 110], ['2026-11-25', 115], ['2026-11-28', 120]]),
@@ -1313,6 +1320,19 @@ function routineLines(kind) {
   const t = S.data.day && S.data.day[ROUT[kind].col];
   return String(t || '').split(/\n|;/).map(x => x.trim()).filter(Boolean);
 }
+// Exercises rows (sent as data.moves) named in a line, in the order they appear: "10 arm circles, 10 push-ups"
+// gives both. A name starts at a word start and may continue ("Push-up" matches "push-ups").
+function lineMoves(line) {
+  const l = String(line).toLowerCase();
+  const hits = (S.data.moves || []).map(m => {
+    const n = String(m.name || '').toLowerCase();
+    const at = n ? l.search(new RegExp('(^|[^a-z])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))) : -1;
+    return { m, at: at < 0 ? -1 : at + (l[at] === n[0] ? 0 : 1), len: n.length };
+  }).filter(h => h.at >= 0);
+  // a name inside a longer matched name ("Walk" inside "Incline walk") doesn't count on its own
+  return hits.filter(h => !hits.some(o => o !== h && o.len > h.len && o.at <= h.at && o.at + o.len >= h.at + h.len))
+    .sort((a, b) => a.at - b.at).map(h => h.m);
+}
 function renderRoutine(kind) {
   const lines = routineLines(kind), R = ROUT[kind];
   if (!lines.length) return '';
@@ -1321,8 +1341,9 @@ function renderRoutine(kind) {
   return `<div class="card routine">
     <button class="rhead" data-rtoggle="${kind}" aria-expanded="${open}"><span class="ico ${all ? 'all' : ''}">${all ? IC.check : IC[R.icon]}</span>
       <span>${R.title}<small>${all ? 'Done' : `${n} of ${lines.length} done`}</small></span><span class="chev ${open ? 'open' : ''}">${IC.chev}</span></button>
-    ${open ? `<div class="rlines">${lines.map((l, i) => `<button class="rline ${ticks.has(i) ? 'on' : ''}" data-rline="${kind}:${i}">
-      <i class="box">${ticks.has(i) ? IC.check : ''}</i><span>${esc(l)}</span></button>`).join('')}</div>` : ''}
+    ${open ? `<div class="rlines">${lines.map((l, i) => `<div class="rrow"><button class="rline ${ticks.has(i) ? 'on' : ''}" data-rline="${kind}:${i}">
+      <i class="box">${ticks.has(i) ? IC.check : ''}</i><span>${esc(l)}</span></button>${lineMoves(l).length
+      ? `<button class="rhow" data-rhow="${kind}:${i}" aria-label="How to: ${esc(l)}">${IC.play} How to</button>` : ''}</div>`).join('')}</div>` : ''}
   </div>`;
 }
 
@@ -1822,6 +1843,12 @@ $('#main').addEventListener('click', async e => {
     if (t.size === routineLines(kind).length) delete S.open[rKey(kind)]; // all done: let it fold away
     render(); return;
   }
+  const rh = e.target.closest('[data-rhow]');
+  if (rh) {
+    const [kind, i] = rh.dataset.rhow.split(':'), line = routineLines(kind)[+i] || '';
+    howTo(lineMoves(line).map(m => ({ exercise: m.name, equipment: m.equipment, tip: m.tip, guide: m.guide, sub: '' })), line);
+    return;
+  }
   const cookB = e.target.closest('[data-cook]');
   if (cookB) { cookSheet(cookB.dataset.cook); return; }
   const kt = e.target.closest('[data-ktoggle]');
@@ -2083,8 +2110,26 @@ function demoImgErr(img) {
   if (img.dataset.cdn) { img.closest('.demo').classList.add('missing'); return; }
   img.dataset.cdn = '1'; img.src = DEMO_CDN + img.dataset.id + '/' + img.dataset.n + '.jpg';
 }
-function howTo(w) {
-  if (!w) return;
+// howTo(workout) for an exercise; howTo([moves], line) for a warm-up / cool-down line (one or more moves).
+function howTo(w, line) {
+  const list = (Array.isArray(w) ? w : [w]).filter(Boolean);
+  if (!list.length) return;
+  const multi = list.length > 1, first = list[0];
+  const title = multi ? line : first.exercise;
+  const sub = x => [x.equipment, x.sub != null ? x.sub : setsLabel(x)].filter(Boolean).map(esc).join(' · ');
+  const top = multi ? `<p class="meta hsub">${list.length} moves</p>` : `<p class="meta hsub">${sub(first) || (line ? esc(line) : '')}</p>`;
+  const el = document.createElement('div');
+  el.id = 'sheet'; el.className = 'howto';
+  el.innerHTML = `<div class="sheetbg" data-close></div><div class="sheetcard" role="dialog" aria-modal="true" aria-label="How to do ${esc(title)}">
+    <div class="grab"></div>
+    <div class="hhead"><h2>${esc(title)}</h2><button class="x" data-close aria-label="Close">${svg('M7 7l10 10M17 7L7 17')}</button></div>
+    ${top}
+    ${list.map((x, k) => (multi ? `${k ? '<hr class="hsep">' : ''}<h2 class="mv">${esc(x.exercise)}</h2>${sub(x) ? `<p class="meta hsub">${sub(x)}</p>` : ''}` : '') + guideHTML(x)).join('')}
+    ${list.some(x => x.guide && x.guide.demo) ? '<div class="credit">Photos: free-exercise-db (public domain)</div>' : ''}</div>`;
+  presentSheet(el);
+  el.querySelector('.x').focus({ preventScroll: true });
+}
+function guideHTML(w) {
   const g = w.guide || {}, lines = s => String(s || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
   const ids = String(g.demo || '').split(',').map(x => x.trim()).filter(x => /^[\w.-]+$/.test(x));
   const img = (id, n, cls) => `<img class="${cls}" src="demo/${esc(id)}/${n}.jpg" data-id="${esc(id)}" data-n="${n}"
@@ -2094,24 +2139,15 @@ function howTo(w) {
       <span class="ph"><span class="p1">Start</span><span class="p2">Finish</span></span></div>`).join('');
   const steps = lines(g.steps), mistakes = lines(g.mistakes);
   const yt = g.video && /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(g.video) ? g.video
-    : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(w.exercise + ' proper form');
-  const el = document.createElement('div');
-  el.id = 'sheet'; el.className = 'howto';
-  el.innerHTML = `<div class="sheetbg" data-close></div><div class="sheetcard" role="dialog" aria-modal="true" aria-label="How to do ${esc(w.exercise)}">
-    <div class="grab"></div>
-    <div class="hhead"><h2>${esc(w.exercise)}</h2><button class="x" data-close aria-label="Close">${svg('M7 7l10 10M17 7L7 17')}</button></div>
-    <p class="meta hsub">${[w.equipment, setsLabel(w)].filter(Boolean).map(esc).join(' · ')}</p>
-    ${demos}
+    : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(w.exercise + (/stretch/i.test(w.exercise) ? ' how to' : ' proper form'));
+  return `${demos}
     ${w.tip ? `<div class="hcue"><b>Key cue:</b> ${esc(w.tip)}</div>` : ''}
     ${g.muscles ? `<div class="hmus">${g.muscles.split(/,\s*/).filter(Boolean).map(m => `<span class="tag">${esc(m[0].toUpperCase() + m.slice(1))}</span>`).join('')}</div>` : ''}
     ${g.setup ? `<h3>Setup</h3><p class="t">${esc(g.setup)}</p>` : ''}
     ${steps.length ? `<h3>How to do it</h3><ol>${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
     ${mistakes.length ? `<h3>Avoid</h3><ul>${mistakes.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
     ${g.breathing ? `<h3>Breathing</h3><p class="t">${esc(g.breathing)}</p>` : ''}
-    <a class="yt" href="${esc(yt)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg>Watch on YouTube</a>
-    ${ids.length ? '<div class="credit">Photos: free-exercise-db (public domain)</div>' : ''}</div>`;
-  presentSheet(el);
-  el.querySelector('.x').focus({ preventScroll: true });
+    <a class="yt" href="${esc(yt)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg>Watch on YouTube</a>`;
 }
 
 // Streak milestones (3, 7, 14 ... days): fire banner with embers, once per milestone
