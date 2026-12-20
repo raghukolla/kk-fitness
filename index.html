@@ -1323,9 +1323,10 @@ function routineLines(kind) {
 // Exercises rows (sent as data.moves) named in a line, in the order they appear: "10 arm circles, 10 push-ups"
 // gives both. A name starts at a word start and may continue ("Push-up" matches "push-ups").
 function lineMoves(line) {
-  const l = String(line).toLowerCase();
+  const norm = x => String(x || '').toLowerCase().replace(/[\u2018\u2019]/g, "'"); // curly apostrophes: "world’s"
+  const l = norm(line);
   const hits = (S.data.moves || []).map(m => {
-    const n = String(m.name || '').toLowerCase();
+    const n = norm(m.name);
     const at = n ? l.search(new RegExp('(^|[^a-z])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))) : -1;
     return { m, at: at < 0 ? -1 : at + (l[at] === n[0] ? 0 : 1), len: n.length };
   }).filter(h => h.at >= 0);
